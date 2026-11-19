@@ -383,6 +383,13 @@ one result (`frac_reward_zero_std` 0.5; g4 0.0)**. The saturation predicted abov
 already solves most groups, so the effective batch is about halved. Kept as pre-registered (one step is noise); it
 strengthens the case for d3–d5 levels in the follow-up. Watch `frac_reward_zero_std` over steps 1–25.
 
+**Paused at step 8 (user needed the GPU), 2026-11-19 ~17:20.** No checkpoint yet (first at step 25), so the 8 steps
+(~2.5 h) are lost; restart from scratch: `chapter3/queue_g5.sh ""`, then re-launch `chapter4/queue_after_g5.sh <pid>`.
+Step time is 15–20 min (mean ~18): generation+scoring 7–11 min, logprobs ~4, loss ~2. **100 steps ≈ 30 h, not the
+~14 h estimated before** (that figure was wrong). Before restarting, consider: `--save-steps 5` so a pause costs
+<2 h; fewer steps (50 ≈ 15 h) with the decision rule unchanged; or the d3–d5 levels now, since half the groups were
+saturated at step 1 anyway.
+
 ## Ch 4: map-reading screen, explicit coordinates, base 4B, no training (started 2026-11-19)
 
 Prompt variant `coords` (`boundgym/render.py`): the modulo prompt, unchanged, plus one block after the map listing

@@ -109,3 +109,7 @@ Add one when an issue teaches something that would bite again somewhere else.
   A "wait for the eval to finish, then start the next" loop never fired, and the GPU sat idle for a while.
   `eval_ckpt.sh` already had the fix (`serv[e]`). Chain jobs sequentially in one script, wait on a PID,
   or use the bracket trick.
+
+- `pgrep -f`/`pkill -f PATTERN` inside a `bash -c "..."` that itself contains PATTERN matches (and `pkill -9` kills)
+  your own shell. Kill by PID from `ps`, or use a pattern the command line can't contain (e.g. `train_grp[o]`).
+  (Second time this bit; the first was the waiter that never fired.)

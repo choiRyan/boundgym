@@ -25,8 +25,9 @@ Storyline from `chapter1/README.md`:
   (mirror: it moves from G to S; free layouts: same (0, −1) offset), not stopping short or the edge.
 - Also: wait-at-edge heuristic 72 / 77% beats all LLMs; LLM failures don't track planning depth (execution, not
   strategy). Solve-vs-budget: caps below 16k starve GRPO of signal. Bound-style pattern levels built.
-- Running: closed-loop evals (plan, then play with feedback), then base on the pattern levels. Next: GRPO g5 on
-  the coords prompt.
+- Closed loop and pattern-level evals done. **GRPO g5 (coords prompt) paused at step 8 for the user's GPU use; no
+  checkpoint, restart from scratch** (~30 h for 100 steps; options in results.md "Ch 3 run g5"). Its queued evals
+  (g5 eval, abab probe, coords_timeline screen) are stopped too and need re-launching.
 
 ## Repository
 
