@@ -115,5 +115,34 @@ def render_prompt_scratchpad(level: Level) -> str:
     return head + SCRATCHPAD_METHOD + "\n\nGive your final answer" + tail
 
 
+def cell_positions(level: Level) -> str:
+    """S, G, walls and each hazard's cells as explicit (row, col) lists, built from the Level (not the map text)."""
+    fmt = lambda cells: ", ".join(f"({r},{c})" for r, c in sorted(cells)) or "(none)"
+    lines = [f"  S (start): {fmt([level.start])}", f"  G (goal): {fmt([level.goal])}",
+             f"  # (walls): {fmt(level.walls)}"]
+    lines += [f"  {h.name}: {fmt(h.cells)}" for h in level.hazards]
+    return "\n".join(lines)
+
+
+def render_prompt_coords(level: Level) -> str:
+    """The modulo prompt plus an explicit (row, col) list of S, G, walls and hazard cells after the map.
+    Targets the map misread (goal read one column left, hazards on the wrong cell) from the ch 4 trace check."""
+    base = render_prompt(level)
+    head, tail = base.split("\n\nLegend:", 1)
+    return (head + "\n\nThe same cells as (row, col) coordinates (row 0 is the top row, column 0 the left column):\n"
+            + cell_positions(level) + "\n\nLegend:" + tail)
+
+
+def render_prompt_spaced(level: Level) -> str:
+    """The modulo prompt with the map written one cell per space-separated token (header and rows), so a row like
+    `S....G` is not tokenized into runs of dots. Same text otherwise. Alternative map-reading fix to `coords`."""
+    base = render_prompt(level)
+    dense = render_map(level)
+    lines = dense.split("\n")
+    spaced = ["   " + " ".join(lines[0][3:])] + [l[:3] + " ".join(l[3:]) for l in lines[1:]]
+    return base.replace(dense, "\n".join(spaced), 1)
+
+
 # Prompt variants by name. "modulo" is the original and the reference for all ch 1 results.
-PROMPTS = {"modulo": render_prompt, "timeline": render_prompt_timeline, "scratchpad": render_prompt_scratchpad}
+PROMPTS = {"modulo": render_prompt, "timeline": render_prompt_timeline, "scratchpad": render_prompt_scratchpad,
+           "coords": render_prompt_coords, "spaced": render_prompt_spaced}

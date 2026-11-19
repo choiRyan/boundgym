@@ -10,8 +10,11 @@ For each eval results file (chapter3/results/<name>/*.jsonl) it reports:
     Each is compared to a chance baseline for the same hazard: the share of its active phases with the
     previous / next phase inactive. A systematic timing error shows as observed >> baseline.
   - "ignored hazards": the plan's path up to the death equals a static shortest path (walls only).
+  - stopped short (did_not_reach_goal): end position minus goal, and the one-move counterfactual (would appending
+    a single move, in any direction, have solved it? With G in the last column that's an R). Added in ch 4: these are mostly the goal read one column left.
 
-Usage: .venv/bin/python chapter5/failure_taxonomy.py [results_dir ...]   (default: all of chapter3/results)
+Usage: .venv/bin/python chapter5/failure_taxonomy.py [--levels DIR] [results_dir ...]
+  (default: all of chapter3/results; --levels for results on another level set, e.g. chapter2/levels_mirror)
 """
 from __future__ import annotations
 
@@ -29,8 +32,11 @@ from boundgym.verify import parse_moves, simulate  # noqa: E402
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 
 
+LEVELS_DIR = os.path.join(ROOT, "levels")
+
+
 def load_levels(difficulty: int) -> list[Level]:
-    with open(os.path.join(ROOT, "levels", f"d{difficulty}.jsonl")) as f:
+    with open(os.path.join(LEVELS_DIR, f"d{difficulty}.jsonl")) as f:
         return [Level.from_dict(json.loads(l)) for l in f if l.strip()]
 
 
@@ -46,6 +52,16 @@ def analyse(path: str) -> dict:
             out["truncated"] += 1
             continue
         out[r["reason"]] += 1
+        if r["reason"] == "did_not_reach_goal":
+            lv = levels[r["idx"]]
+            moves = parse_moves(r["completion"]) or list(r.get("moves", ""))
+            res = simulate(lv, moves)
+            if res.reason == "did_not_reach_goal":
+                off = (res.final_pos[0] - lv.goal[0], res.final_pos[1] - lv.goal[1])
+                hz["ss_n"] += 1
+                hz[("ss_off", off)] += 1
+                hz["ss_one_r"] += any(simulate(lv, moves + [m]).success for m in "UDLR")
+            continue
         if r["reason"] not in ("hazard", "illegal_move"):
             continue
         lv = levels[r["idx"]]
@@ -96,7 +112,11 @@ def analyse(path: str) -> dict:
 
 
 def main():
-    dirs = sys.argv[1:] or sorted(glob.glob(os.path.join(ROOT, "chapter3", "results", "*")))
+    global LEVELS_DIR
+    args = sys.argv[1:]
+    if args[:1] == ["--levels"]:
+        LEVELS_DIR, args = args[1], args[2:]
+    dirs = args or sorted(glob.glob(os.path.join(ROOT, "chapter3", "results", "*")))
     for d in dirs:
         for f in sorted(glob.glob(os.path.join(d, "*.jsonl"))):
             a = analyse(f)
@@ -118,6 +138,12 @@ def main():
                 print(f"  illegal moves analysed: {k}: into a wall {hz['il_wall'] / k:.0%}, off the grid {hz['il_edge'] / k:.0%},"
                       f" within the first 3 moves {hz['il_first3'] / k:.0%}, from a hazard cell {hz['il_prev_was_hazard_cell'] / k:.0%}")
                 print(f"    row/col-swapped move would be legal {hz['il_swap_legal'] / k:.0%}, opposite move legal {hz['il_opp_legal'] / k:.0%}")
+            k = hz["ss_n"]
+            if k:
+                offs = sorted(((key[1], v) for key, v in hz.items() if isinstance(key, tuple) and key[0] == "ss_off"),
+                              key=lambda kv: -kv[1])
+                print(f"  stopped short: {k}; end - goal: " + ", ".join(f"{o} {v}" for o, v in offs[:4])
+                      + f"; one extra move solves {hz['ss_one_r']} ({hz['ss_one_r'] / n:.0%} of all attempts)")
 
 
 if __name__ == "__main__":

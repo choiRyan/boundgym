@@ -4,10 +4,10 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 `- [ ] (chN) text` or `- [x] (chN) text`. Move items between sections as they progress; keep Done as the record.
 
 ## Now
+- [ ] (ch2) Generator check: `layout="free"` + `mirror()` added (frozen sets unchanged); diagnostic eval of base on `chapter2/levels_mirror` (paired) and `levels_free`, queued after coords (~3.5 h): is the goal misread about counting along the row, the last column, or stopping one short?
+- [ ] (ch4) Map-reading screen, `coords` prompt (S, G, walls, hazard cells as (row,col) after the map), d3+d5 paired vs ch3 base (~1.75 h); spaced grid next if n.s.
 
 ## Next
-- [ ] (ch4) Screen a map-reading fix by prompt, no training (~1.75 h GPU each): e.g. explicit coordinates (S, G, hazard and wall cells listed as (row,col)) and/or a spaced grid; target the goal-at-col−1 misread (ceiling +14–16 pts). Same protocol, paired vs ch3 base
-- [ ] (ch2) Generator check: goal is always in the last column and start in column 0; consider varying it in new levels (doesn't change the frozen sets)
 
 ## Later
 - [ ] (ch4) Step-time levers: FP8 KV cache (TRL patch), Liger fused loss for micro-batch > 1; rent an H100 / 2-GPU server mode only for long confirm runs

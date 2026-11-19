@@ -179,3 +179,65 @@ def test_scratchpad_prompt_extends_modulo_and_parses():
     assert sp.startswith(head) and sp.endswith(base[len(head):]) and "<trace></trace>" in sp
     answer = "<trace>\nt=1 R (3,1) C: 1%2=1 in {1} ACTIVE -> dead\n</trace>\n<moves>R W D</moves>"
     assert parse_moves(answer) == ["R", "W", "D"]
+
+
+def test_coords_prompt_lists_every_cell():
+    import re
+    from boundgym.render import PROMPTS, render_prompt
+    for d in (3, 5):
+        lvl = generate(d, 1)
+        cp, base = PROMPTS["coords"](lvl), render_prompt(lvl)
+        head, tail = base.split("\n\nLegend:", 1)
+        assert cp.startswith(head) and cp.endswith("\n\nLegend:" + tail)   # only an inserted block
+        block = cp[len(head):-len("\n\nLegend:" + tail)]
+        cells = lambda label: {(int(r), int(c)) for r, c in re.findall(
+            r"\((\d+),(\d+)\)", next(l for l in block.splitlines() if l.strip().startswith(label)))}
+        assert cells("S (start)") == {lvl.start} and cells("G (goal)") == {lvl.goal}
+        assert cells("# (walls)") == set(lvl.walls)
+        for h in lvl.hazards:
+            assert cells(f"{h.name}:") == set(h.cells)
+
+
+def test_spaced_prompt_keeps_cells_in_columns():
+    from boundgym.render import PROMPTS, render_map, render_prompt
+    lvl = generate(5, 2)
+    sp = PROMPTS["spaced"](lvl)
+    dense = render_map(lvl)
+    assert sp.replace(sp.split("Map (row numbers on the left, column numbers on top):\n")[1].split("\n\nLegend:")[0],
+                      dense) == render_prompt(lvl)                     # only the map changed
+    rows = sp.split("column numbers on top):\n")[1].split("\n\nLegend:")[0].split("\n")
+    header = rows[0][3:].split(" ")
+    for r, line in enumerate(rows[1:]):
+        cells = line[3:].split(" ")
+        assert len(cells) == lvl.width == len(header)
+        assert cells[lvl.goal[1]] == "G" if r == lvl.goal[0] else True
+        assert cells[lvl.start[1]] == "S" if r == lvl.start[0] else True
+
+
+LAYOUT_SETS = sorted(glob.glob(os.path.join(os.path.dirname(__file__), "..", "chapter2", "levels_*", "d*.jsonl")))
+
+
+@pytest.mark.parametrize("path", LAYOUT_SETS, ids=lambda p: os.path.relpath(p, os.path.join(os.path.dirname(p), "../..")))
+def test_layout_sets_optimal_and_reproducible(path):
+    """ch 2 layout diagnostics: levels_mirror = mirror of levels/ (same optimal length), levels_free = layout "free"."""
+    from boundgym.generate import mirror
+    with open(path) as f:
+        levels = [Level.from_json(line) for line in f]
+    src = None
+    if "levels_mirror" in path:
+        with open(os.path.join(os.path.dirname(__file__), "..", "levels", os.path.basename(path))) as f:
+            src = [Level.from_json(line) for line in f]
+    for i, l in enumerate(levels):
+        assert _brute_optimal(l) == l.optimal_moves == len(solve(l))
+        if src:
+            assert mirror(src[i]).to_json() == l.to_json() and l.goal[1] == 0 and l.start[1] == l.width - 1
+            plan = [{"L": "R", "R": "L"}.get(m, m) for m in solve(src[i])]
+            assert simulate(l, plan).success                        # mirrored optimal plan works
+        else:
+            assert generate(l.difficulty, l.seed, layout="free").to_json() == l.to_json()
+
+
+def test_default_layout_unchanged():
+    # layout="free" is opt-in; the default reproduces the original generator (frozen sets also checked above)
+    assert generate(3, 1_000_000).to_json() == generate(3, 1_000_000, layout="lr").to_json()
+    assert generate(3, 1_000_000).to_json() != generate(3, 1_000_000, layout="free").to_json()

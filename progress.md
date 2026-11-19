@@ -12,11 +12,14 @@ Storyline from `chapter1/README.md`:
 | 1 | Build the env (generator, exact solver, verifier = RL reward), get a first LLM baseline curve | **Exit task done**: env verified, "before" curves for 1.7B / 4B / 14B-AWQ |
 | 2 | Evaluate properly (models, prompts, think vs no-think) | **Done**: think/no-think, budget, model size, prompt format; demo media |
 | 3 | GRPO-train a small LLM on it (TRL, `boundgym/trl_hooks.py`) | **Done (initial validation)**: g4 (16k budget) beats base at 32k. Fresh levels: d3 +14 [+3, +24], d5 +6 [−2, +14] n.s. Clear gain at training difficulty, smaller transfer to d5. [Write-up](chapter3/WRITEUP.md). 8k runs only shortened output; g3 (LR 5e-5) collapsed. |
-| 4 | Speed up rollouts (solve rate vs tokens trade-off) | **In progress**: prompt screens. Scratchpad n.s.; it exposed a goal-column misread (+14–16 pts if fixed). Rollout speed not started |
+| 4 | Speed up rollouts (solve rate vs tokens trade-off) | **In progress**: prompt screens. Scratchpad n.s.; it exposed a goal-column misread (+14–16 pts if fixed). Coords screen running. Rollout speed not started |
 | 5 | Look inside the model | **In progress** (paused): failure taxonomy done (`chapter5/failure_taxonomy.py`); probes not started |
 | 6 | Publish | Not started |
 
-## Current status (2026-11-17): scratchpad screen done; map-reading fix is next
+## Current status (2026-11-19): coords (map-reading) screen running
+
+- **Coords screen (started 2026-11-19 02:50, ~1.75 h):** the modulo prompt plus an explicit (row, col) list of S, G,
+  walls and hazard cells. Decision rule in [notes/results.md](notes/results.md). Smoke 5/5 d3 (too small to read).
 
 - **Scratchpad screen (2026-11-17): n.s.** (d3 +1 [−8, +9], d5 −4 [−11, +2]), so no GRPO with it. Its trace check
   found the bigger issue: **"stopped short" failures are the model reading the goal one column left of where it is**

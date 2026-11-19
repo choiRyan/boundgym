@@ -54,13 +54,22 @@ def _rng(difficulty: int, seed: int) -> random.Random:
     return random.Random(seed * 1_000_003 + difficulty * 7919)
 
 
-def _try_one(rng: random.Random, p: Params, difficulty: int, seed: int) -> Level | None:
+def _try_one(rng: random.Random, p: Params, difficulty: int, seed: int, layout: str = "lr") -> Level | None:
     W, H = p.width, p.height
-    start = (rng.randrange(H), 0)
-    goal = (rng.randrange(H), W - 1)
+    if layout == "lr":  # the original layout; this branch must not change (frozen eval sets)
+        start = (rng.randrange(H), 0)
+        goal = (rng.randrange(H), W - 1)
+        c_lo, c_hi = 1, W - 1  # walls / hazards only in the inner columns
+    else:  # "free": start and goal anywhere, at least as far apart (Manhattan) as the lr layout's minimum, W - 1
+        while True:
+            start = (rng.randrange(H), rng.randrange(W))
+            goal = (rng.randrange(H), rng.randrange(W))
+            if abs(start[0] - goal[0]) + abs(start[1] - goal[1]) >= W - 1:
+                break
+        c_lo, c_hi = 0, W
     walls = set()
     for r in range(H):
-        for c in range(1, W - 1):
+        for c in range(c_lo, c_hi):
             if rng.random() < p.wall_density:
                 walls.add((r, c))
     walls -= {start, goal}
@@ -71,12 +80,13 @@ def _try_one(rng: random.Random, p: Params, difficulty: int, seed: int) -> Level
         horiz = rng.random() < 0.4  # vertical bars cross the left-to-right route more often
         length = rng.randint(2, p.max_bar)
         if horiz:
-            r0, c0 = rng.randrange(H), rng.randrange(1, max(2, W - length))
+            r0, c0 = rng.randrange(H), (rng.randrange(1, max(2, W - length)) if layout == "lr"
+                                         else rng.randrange(0, W - length + 1))
             cells = [(r0, c0 + k) for k in range(length)]
         else:
-            r0, c0 = rng.randrange(max(1, H - length + 1)), rng.randrange(1, W - 1)
+            r0, c0 = rng.randrange(max(1, H - length + 1)), rng.randrange(c_lo, c_hi)
             cells = [(r0 + k, c0) for k in range(length)]
-        cells = [c for c in cells if 0 <= c[0] < H and 0 < c[1] < W - 1
+        cells = [c for c in cells if 0 <= c[0] < H and c_lo <= c[1] < c_hi
                  and c not in walls and c not in used and c not in (start, goal)]
         if not cells:
             continue
@@ -108,12 +118,27 @@ def _try_one(rng: random.Random, p: Params, difficulty: int, seed: int) -> Level
     return lvl
 
 
-def generate(difficulty: int, seed: int, max_tries: int = 5000) -> Level:
-    """Deterministic: same (difficulty, seed) always gives the same level."""
+def generate(difficulty: int, seed: int, max_tries: int = 5000, layout: str = "lr") -> Level:
+    """Deterministic: same (difficulty, seed, layout) always gives the same level.
+    layout "lr" (default, all frozen sets): start in column 0, goal in the last column.
+    layout "free": start and goal anywhere (ch 2 generator check; tests whether skills depend on the edge layout)."""
+    if layout not in ("lr", "free"):
+        raise ValueError(f"unknown layout {layout!r}")
     p = params_for(difficulty)
     rng = _rng(difficulty, seed)
     for _ in range(max_tries):
-        lvl = _try_one(rng, p, difficulty, seed)
+        lvl = _try_one(rng, p, difficulty, seed, layout)
         if lvl is not None:
             return lvl
     raise RuntimeError(f"could not generate level d={difficulty} seed={seed}")
+
+
+def mirror(level: Level) -> Level:
+    """Left-right mirror (col -> W-1-col). Same hazards and schedule, so the optimal length is unchanged and an
+    optimal plan maps to one with L and R swapped. Puts S in the last column and G in column 0."""
+    W = level.width
+    f = lambda c: (c[0], W - 1 - c[1])
+    hz = tuple(Hazard(h.name, tuple(f(c) for c in h.cells), h.period, h.on) for h in level.hazards)
+    return Level(W, level.height, frozenset(f(c) for c in level.walls), f(level.start), f(level.goal), hz,
+                 max_moves=level.max_moves, seed=level.seed, difficulty=level.difficulty,
+                 optimal_moves=level.optimal_moves)

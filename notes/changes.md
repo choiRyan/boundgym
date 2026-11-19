@@ -67,3 +67,16 @@ Every change made to the code as delivered in the chapter 1 kit, and why.
   untouched. Test added (30 pass). `scripts/serve.sh`: `VLLM_MEM` env var for the vLLM memory share (default 0.85,
   unchanged). `chapter4/trace_check.py` (new): first point where the final trace diverges from the real simulation
   (t / move / pos / map cell / hazard verdict; trace length mismatch reported separately).
+- **Coords screen (2026-11-19):** `boundgym/render.py`: `cell_positions()` + `render_prompt_coords()` = the modulo
+  prompt with an explicit (row, col) list of S, G, walls and hazard cells inserted after the map; `PROMPTS["coords"]`.
+  Test added (31 pass). `chapter5/failure_taxonomy.py`: "stopped short" readout (end − goal offsets, one-R
+  counterfactual), replacing the ad-hoc check from the scratchpad trace work. `.gitattributes`: chapter4 results in LFS.
+  `render_prompt_spaced()` / `PROMPTS["spaced"]`: the same prompt with a space between map cells (one token per
+  cell); test added (32 pass). Ready for the next screen, not run yet.
+- **Generator layout check (ch 2, 2026-11-19):** `generate(..., layout="free")` (S and G anywhere, min Manhattan
+  W − 1; walls/hazards may use edge columns), opt-in; the default `lr` path is byte-identical (frozen sets re-verified
+  by the existing test). `generate.mirror(level)`: left-right mirror. `scripts/make_levels.py --layout free` /
+  `--mirror SRC`. Diagnostic sets `chapter2/levels_mirror/` (mirror of levels/ d3, d5, first 50) and
+  `chapter2/levels_free/` (seeds 3,000,000+); tested (optimal confirmed, reproducible, mirrored plans work).
+  `chapter2/eval_layout.sh`. `failure_taxonomy.py`: `--levels DIR`; stop-short counterfactual is now one extra
+  move in any direction (37 pass).

@@ -361,6 +361,54 @@ Counterfactual: appending one `R` to the stopped-short attempts. Base d3 42% →
 Scratchpad 42 → 56%, 14 → 28%. **g4 still has it**: stopped short 35 / 32, one-R-fixable 28 / 25 of 200, so
 GRPO didn't fix it (g4's gain came from walls and hazards). Ceiling ~+14–16 pts if the misread were fixed and nothing else changed (a counterfactual, not a measured gain; compare g4's measured +12).
 
+## Ch 4: map-reading screen, explicit coordinates, base 4B, no training (started 2026-11-19)
+
+Prompt variant `coords` (`boundgym/render.py`): the modulo prompt, unchanged, plus one block after the map listing
+S, G, the walls and each hazard letter's cells as `(row,col)`, built from the `Level` (not from the map text). One
+variable only: no scratchpad, no spaced grid. Targets the goal-at-col−1 misread and hazards placed on the wrong
+cell (trace check above). Map widths are 7 (d3) and 9 (d5), so the `c % 10` column header never wraps; that's not
+the cause. Same protocol as the scratchpad screen (pairs with `chapter3/results/base`), vLLM util 0.80.
+Output `chapter4/results/coords/`. Mechanism readout: `chapter5/failure_taxonomy.py` "stopped short" line
+(end − goal offsets and the one-R counterfactual; base: (0, −1) in 35 / 35 d3, 30 / 39 d5; one R solves 33 / 27).
+
+**Decision rule (set before the full run):**
+- Primary: the paired 95% CI vs base excludes 0 (positive) on d3 or d5, and the cut-off rate stays within 5 pts of
+  base. "Promote" = confirm on `levels_rep/` (d3 + d5, same protocol vs `chapter3/results_rep/base`), and if that
+  holds, make `coords` the prompt for the next GRPO run.
+- Mechanism: (0, −1) stop-shorts should fall well below base (35 / 30). If the solve rate rises but they don't fall,
+  the gain came from somewhere else; report it that way. If they fall but solves don't rise, the misread was
+  fixed but those attempts fail elsewhere (also a result).
+- Significantly negative: drop. Otherwise n.s.: report, then screen the spaced grid next.
+
+Smoke (5 d3 levels × 1, not part of the result): 5/5 solved, 0 bad format, mean 7.1k tokens (scratchpad smoke 2/5,
+base d3 mean 10.9k). Too small to read. Full run started 2026-11-19 02:50.
+
+## Ch 2 generator check: layout diagnostics, base 4B (pre-registered 2026-11-19)
+
+Every frozen level has S in column 0 and G in the last column (by design: `generate.py` "start on the left edge,
+goal on the right edge"). The generator now has an opt-in `layout="free"` (S and G anywhere, Manhattan distance
+≥ W − 1, walls/hazards may use the edge columns); the default path is unchanged (all frozen sets regenerate
+byte-identically, tested). Two diagnostic sets, base model, the original modulo prompt, same protocol as ch 3 base
+(50 levels × 4, 32k, temp 0.6, think):
+- `chapter2/levels_mirror/` d3 + d5: the same 50 levels as `levels/`, mirrored left-right (S in the last column,
+  G in column 0). Same optimal lengths and schedules, so it **pairs by level with `chapter3/results/base`**.
+- `chapter2/levels_free/` d3 + d5: 50 new levels each, layout free, seeds 3,000,000+ (optimal 10.1 / 12.9 moves vs
+  10.9 / 13.9 for lr; G in the last column in 7 / 15 of 50). Not paired; compare rates and error shapes.
+
+Readout: solve rate (mirror: paired diff vs base), and the stop-short offsets (end − goal) with the one-extra-move
+counterfactual (`failure_taxonomy.py --levels <set>`). (That counterfactual now tries any direction, not just R;
+base unchanged at 33 / 27, scratchpad d3 28 → 29.)
+
+**What would tell the hypotheses apart (written before the runs):**
+- *Counting along a dense row from the left* (G's column is miscounted because the runs of `...` before it are
+  multi-cell tokens): in the mirror, G is the first cell after the row label, so goal stop-shorts should mostly
+  disappear. The misread may move to S (now last in its row): look for illegal first moves and odd starts.
+- *Stopping one move short in general* (a planning/length error, not reading): mirror stop-shorts stay at a
+  similar rate, now at (0, +1) (one short, towards the start).
+- *Edge/last-column specific*: free-layout stop-shorts (G mostly not in the last column) would drop; if they stay
+  at ~15% of attempts with a one-cell offset towards S, the edge isn't the cause.
+These are diagnostics; nothing gets promoted. Output `chapter2/results/{mirror,free}/`.
+
 ## Ch 4 (early): where a g1 training step goes (profile, 2026-11-09)
 
 g1 config (vLLM 0.45, 2 prompts x 8, 8k budget), 3 steps, ~255 s/step:

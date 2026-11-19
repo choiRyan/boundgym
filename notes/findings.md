@@ -61,6 +61,12 @@ What the results mean, and the implications drawn from them.
   error (28 / 25 one-R-fixable attempts). Likely cause: counting characters in a dense row like `SCCB...G`
   (tokenized runs of dots); a hypothesis until a coordinates / spaced-grid prompt tests it. The per-tick trace shows the same thing directly (G written at col − 1 in 30+ traces
   per set), plus hazards placed on the wrong cell.
+- **Tokenization check (2026-11-19, Qwen3 tokenizer, CPU only):** in the dense map one token often covers several
+  cells: e.g. ` 3 SCCB...G` → `Ġ3`… `ĠSCC`, `B`, `...`, `G`; runs like `......` and `AAA` are single tokens. On all
+  50 / 50 goal rows (d3 and d5 eval levels) the row has fewer tokens than cells; G shares a token with its left
+  neighbour (`.G`, `AG`…) in 19 / 50 (d3) and 10 / 50 (d5). So to find a column the model has to know how many
+  cells each token stands for. That supports the counting hypothesis but doesn't prove it. The `spaced` prompt (one
+  cell per token: `Ġ.`, `Ġ#`, `ĠE`) tests it directly.
 - **The scratchpad itself doesn't help** (d3 +1 [−8, +9], d5 −4 [−11, +2]). Its traces split the errors: the
   modulo test is rarely wrong when tick and cell are right (2 / 1), but the tick count still is. 10 / 25 traces
   start at t=0 for the first move (the pre-move-time off-by-one, now seen directly), and hazard deaths stay
