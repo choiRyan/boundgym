@@ -282,3 +282,31 @@ def test_bound_patterns():
         walk = first[:k + 1] + [rng.choice("UDLR") for _ in range(6)]   # enter the field as the solver does
         r = simulate(l, walk)
         assert r.reason != "hazard" or "W" in walk
+
+
+def test_coords_timeline_prompt():
+    from boundgym.render import PROMPTS
+    lvl = generate(3, 4)
+    cp, ct = PROMPTS["coords"](lvl), PROMPTS["coords_timeline"](lvl)
+    head = cp.split("\n\nRules:", 1)[0]
+    assert ct.startswith(head) and ct.endswith("\n\nRules:" + cp.split("\n\nRules:", 1)[1])
+    for t in range(1, lvl.max_moves + 1):                       # every line matches the hazard rule
+        line = next(l for l in ct.splitlines() if l.strip().startswith(f"t={t:>2}:") or l.strip().startswith(f"t={t}:"))
+        on = set(line.split(":", 1)[1].split()) - {"-"}
+        assert on == {h.name for h in lvl.hazards if h.active(t)}
+
+
+def test_abab_probe_set():
+    """chapter5/levels_abab: single-section abab levels, straight runs allowed; every level dies if the optimal
+    plan is shifted by one tick (the t-1 off-by-one is always fatal at period 2)."""
+    from boundgym.patterns import generate_bound
+    path = os.path.join(os.path.dirname(__file__), "..", "chapter5", "levels_abab", "d2.jsonl")
+    levels = [Level.from_json(l) for l in open(path)]
+    for l in levels:
+        assert generate_bound(2, l.seed, kinds=("abab",), naive_must_die=False).to_json() == l.to_json()
+        s = solve(l)
+        assert len(s) == l.optimal_moves == _brute_optimal(l) and s.count("W") <= 1
+        shifted = s[:s.index("W")] + s[s.index("W") + 1:] if "W" in s else ["W"] + s
+        assert simulate(l, shifted).reason == "hazard"
+    waits = [solve(l).count("W") for l in levels]
+    assert 0.3 < sum(waits) / len(waits) < 0.7                      # balanced: no fixed "wait once" answer

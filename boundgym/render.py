@@ -143,6 +143,17 @@ def render_prompt_spaced(level: Level) -> str:
     return base.replace(dense, "\n".join(spaced), 1)
 
 
+def render_prompt_coords_timeline(level: Level) -> str:
+    """coords + the per-step schedule (which hazards are active at each t = 1..max_moves) after the hazard rules.
+    Removes the modulo arithmetic and the "which t?" step; the remaining error after coords is hazard timing."""
+    base = render_prompt_coords(level)
+    head, tail = base.split("\n\nRules:", 1)
+    sched = ("\n\nSchedule (t = the number of moves made so far, i.e. after your move; '-' means none active):\n"
+             + hazard_timeline(level))
+    return head + sched + "\n\nRules:" + tail
+
+
 # Prompt variants by name. "modulo" is the original and the reference for all ch 1 results.
 PROMPTS = {"modulo": render_prompt, "timeline": render_prompt_timeline, "scratchpad": render_prompt_scratchpad,
-           "coords": render_prompt_coords, "spaced": render_prompt_spaced}
+           "coords": render_prompt_coords, "spaced": render_prompt_spaced,
+           "coords_timeline": render_prompt_coords_timeline}

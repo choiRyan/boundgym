@@ -44,7 +44,7 @@ def bound_params(d: int) -> dict:
             "max_period": 3 + d // 2}
 
 
-def _try(rng: random.Random, d: int, seed: int, kinds: tuple[str, ...]) -> Level | None:
+def _try(rng: random.Random, d: int, seed: int, kinds: tuple[str, ...], naive_must_die: bool = True) -> Level | None:
     p = bound_params(d)
     H = p["height"]
     col, layout = 1, []  # column 0 is the start column
@@ -76,17 +76,19 @@ def _try(rng: random.Random, d: int, seed: int, kinds: tuple[str, ...]) -> Level
     lvl = Level(W, H, frozenset(), start, goal, hazards, max_moves=opt + max(3, opt // 3), seed=seed,
                 difficulty=d, optimal_moves=opt)
     nm = naive_moves(lvl)
-    if nm is not None and simulate(lvl, nm).success:
+    if naive_must_die and nm is not None and simulate(lvl, nm).success:
         return None
     lvl.layout = layout  # type: ignore[attr-defined]  # for inspection only, not serialized
     return lvl
 
 
-def generate_bound(difficulty: int, seed: int, kinds: tuple[str, ...] = PATTERNS, max_tries: int = 2000) -> Level:
-    """Deterministic: same (difficulty, seed, kinds) gives the same level."""
+def generate_bound(difficulty: int, seed: int, kinds: tuple[str, ...] = PATTERNS, max_tries: int = 2000,
+                   naive_must_die: bool = True) -> Level:
+    """Deterministic: same (difficulty, seed, kinds, naive_must_die) gives the same level.
+    naive_must_die=False also keeps levels where running straight works (balanced timing probes)."""
     rng = random.Random(seed * 1_000_033 + difficulty * 104_729 + 17)
     for _ in range(max_tries):
-        lvl = _try(rng, difficulty, seed, kinds)
+        lvl = _try(rng, difficulty, seed, kinds, naive_must_die)
         if lvl is not None:
             return lvl
     raise RuntimeError(f"could not generate bound level d={difficulty} seed={seed}")

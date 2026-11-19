@@ -89,3 +89,6 @@ Every change made to the code as delivered in the chapter 1 kit, and why.
   (seeds 4,000,000+); tests (41 pass). `chapter4/closed_loop.py`: plan-then-play eval (`--info pos|local`).
 - `train_grpo.py --prompt` / `make_records(prompt=)` (default modulo; resume refuses a prompt change; old args.json
   without the key count as modulo). `eval_ckpt.sh`: `PROMPT=coords`. `chapter3/queue_g5.sh` (2026-11-19).
+- 2026-11-19: `PROMPTS["coords_timeline"]` (coords + per-step schedule; test). `generate_bound(..., naive_must_die=)`;
+  `make_levels.py --kinds --allow-naive`; `chapter5/levels_abab/d2.jsonl` (60 single-section abab levels; test).
+  `chapter4/closed_check.py` (did closed-loop play use the feedback). 43 tests pass.

@@ -7,8 +7,8 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [ ] (ch3) g5 = g4 config + coords prompt, 100 steps (~14 h, full GPU), queued after the eval queue (`chapter3/queue_g5.sh`); decision rule in results.md
 
 ## Next
-- [ ] (ch4) Timing-aid screen on top of coords: coords + per-step schedule (timeline) or an explicit "check the cell at t+1" line. Timeline was n.s. when map misreads dominated (ch 2); with coords, timing is the main error. Paired vs coords (~1.5 h)
-- [ ] (ch5) abab-entry probe set: single-section abab levels where the only failure mode is entering on the wrong beat (t−1 off-by-one, fatal at period 2); use for probes / steering instead of mixed levels
+- [ ] (ch4) Timing-aid screen `coords_timeline` (coords + per-step schedule), d3+d5 + abab probe, paired vs coords; after g5 (pre-registered)
+- [ ] (ch4) Eval coords on the abab probe set (`chapter5/levels_abab`, 60 × 4): baseline for timing fixes
 
 ## Later
 - [ ] (ch4) Closed loop with thinking-on turns (short budget, e.g. 1k): does per-turn reasoning make the model act on "next cell ACTIVE"? (thinking-off: ignores it ~75%)
@@ -22,6 +22,7 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [ ] (ch6) Publish: README with `docs/media` GIFs (don't upload media anywhere before this)
 
 ## Done
+- [x] (ch5) abab timing probe set `chapter5/levels_abab` (60 levels; 0 or 1 wait balanced; one-tick shift always fatal)
 - [x] (ch4) Closed-loop eval: ≈ its own plan (local 61 / 41% vs plan 66 / 40%; pos 65 / 37%); plays a move flagged ACTIVE ~75% of the time. Scratch-paper notes needed to keep its place (smoke). Plan instruction costs −6 to −10 vs coords
 - [x] (ch2) Bound pattern eval (coords): 62% d3 / 20% d5 vs wait-at-edge 100%. abab kills most, on entry (wrong beat), never from waiting inside; riding a rightward wave nearly free
 - [x] (ch4) Coords confirmed on fresh levels: rep d3 +24 [+13, +36], d5 +30 [+20, +40]. Coords is the reference prompt now

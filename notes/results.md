@@ -615,6 +615,24 @@ It steps in on the wrong beat. With period 2, the known timing off-by-one (check
 is fatal every time, so **abab entry is a clean probe for that one error** (a target for ch 5 probes / steering).
 Riding behind a rightward wave is nearly free (2 / 21).
 
+## Ch 5 prep: abab timing probe set (built 2026-11-19)
+
+`chapter5/levels_abab/d2.jsonl`: 60 single-section abab levels (4–5 × 6, `generate_bound(2, seed, kinds=("abab",),
+naive_must_die=False)`, seeds 5,000,000+). Optimal plans need 0 waits (34 levels) or exactly 1 (26), so no fixed
+habit solves it, and **shifting the optimal plan by one tick dies on 60 / 60**. The only thing it measures is
+whether the model enters on the right beat. That's the t−1 off-by-one in isolation, the error that survives coords
+(bound eval: abab deaths are on entry). Use: a cheap eval for timing fixes (a prompt or g5), and the
+contrastive set for ch 5 probes/steering (right-beat vs wrong-beat entries on the same levels).
+
+## Ch 4: timing-aid screen, coords + schedule (pre-registered 2026-11-19; runs after g5)
+
+Prompt `coords_timeline`: the coords prompt plus a per-step schedule (which hazard letters are active at each
+t = 1..max_moves, "t = moves made so far, i.e. after your move"); modulo lines kept, so it only adds. The ch 2
+timeline screen was n.s. on the dense-map prompt, when map misreads dominated. With coords, timing is the
+main error. Protocol = coords (d3 + d5, 50 × 4, 32k), paired vs `chapter4/results/coords`, plus the abab probe set
+(60 × 4) vs coords on it. Rule: promote if the paired CI excludes 0 on d3 or d5 → levels_rep confirm. Mechanism:
+hazard deaths and their t−1 enrichment fall; abab-probe solve rate rises.
+
 ## Ch 4 (early): where a g1 training step goes (profile, 2026-11-09)
 
 g1 config (vLLM 0.45, 2 prompts x 8, 8k budget), 3 steps, ~255 s/step:
