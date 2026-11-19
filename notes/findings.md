@@ -91,3 +91,13 @@ What the results mean, and the implications drawn from them.
   planning.
 - Not a fair comparison as an "upper bound": the heuristic gets exact cell lookups and exact t for free. That is
   exactly the part the LLM gets wrong.
+
+## Bound-map patterns aren't in the generator (2026-11-19, from a user note)
+- Real "bound" maps are built from rhythm patterns: groups of cells active for one tick with a time offset per
+  group (abab checkerboards, sweeps). Ours are random bars with random period/duty, so none of these appear.
+  The data model already supports them (a Hazard is any cell set), so this is a generator gap, not an env gap.
+- abab checkerboard (period 2, A on (r+c) odd at even t, B the opposite): every move flips both the cell colour
+  and the tick parity, so after entering on the beat **any path with no W inside the field is safe** and any
+  single W there is fatal; waits outside come in pairs. Checked on an 8×6 field: 0 hazard deaths in 5,000 random
+  no-W walks, 1,181 with W. A rule a human spots at once; the open question is whether an LLM uses it instead of
+  simulating tick by tick. Pass-through "swap" moves are legal (only the landing cell at the new t is checked).
