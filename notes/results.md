@@ -410,6 +410,16 @@ only the goal column. Hazard timing doesn't improve: hazard deaths stay enriched
 chance d3, 77% vs 66% d5), and d5 hazard deaths don't fall (attempts that used to stop short or hit a wall now get
 further and some die on a hazard). Timing is now the largest remaining error.
 
+**Replication on fresh levels (`levels_rep/`, 04:20–05:54), paired vs `chapter3/results_rep/base`: holds.**
+
+| set | base | coords | diff [95% CI] | pass@4 | stop-shorts base → coords |
+|---|---|---|---|---|---|
+| rep d3 | 40% | 64% | **+24 [+13, +36]** | 88% | 35 → 8 |
+| rep d5 | 23% | 53% | **+30 [+20, +40]** | 92% | 40 → 15 |
+
+Across both sets: +24 to +32 pts on d3, +28 to +30 on d5. **Coords becomes the reference prompt from here on**
+(older results stay on modulo, which remains the baseline they pair with).
+
 ## Ch 2 generator check: layout diagnostics, base 4B (pre-registered 2026-11-19)
 
 Every frozen level has S in column 0 and G in the last column (by design: `generate.py` "start on the left edge,
@@ -435,6 +445,27 @@ base unchanged at 33 / 27, scratchpad d3 28 → 29.)
 - *Edge/last-column specific*: free-layout stop-shorts (G mostly not in the last column) would drop; if they stay
   at ~15% of attempts with a one-cell offset towards S, the edge isn't the cause.
 These are diagnostics; nothing gets promoted. Output `chapter2/results/{mirror,free}/`.
+
+**Results (mirror 05:54–07:58, free 07:58–09:43):**
+
+| set | solve | paired vs base | stopped short (base) | end − goal | illegal moves (base) |
+|---|---|---|---|---|---|
+| mirror d3 | 42% | +0 [−9, +9] | 17 (35) | (0, +1) 4, rest scattered | 44 (31) |
+| mirror d5 | 26% | +7 [−0, +15] | 9 (39) | (0, +1) 4, rest scattered | 66 (53) |
+| free d3 | 56% | (unpaired; base lr 42%) | 11 | (0, −1) 3, mixed | 38 |
+| free d5 | 24% | (unpaired; base lr 18%) | 13 | **(0, −1) 10** | 57 |
+
+Reading against the hypotheses written beforehand:
+- **"Stopping one move short in general": rejected.** In the mirror, stop-shorts fall by half (d3) to three
+  quarters (d5), and only 4 per set end one cell short towards the start.
+- **"Counting along a dense row from the left": supported.** With G as the first cell after the row label, the
+  goal misread mostly goes away. As predicted, the misread moves to the start, now last in its row:
+  first-move-off-the-map / illegal first move 0 / 0 in base vs 1 / 2 (d3) and 5 / 7 (d5) in the mirror. Wall
+  collisions rise (d5 off-grid 20% of illegal moves vs 2% in base), so the mirror isn't easier overall: net n.s.
+- **"Edge / last column specific": not supported.** In free layouts (G in the last column in only 7 / 15 of 50
+  levels), the stop-shorts that remain on d5 still end one column left of G (10 of 13). The offset is about
+  reading position from the left, not about the edge.
+Consistent with the coords result: an explicit coordinate list removes the counting step entirely.
 
 ## Ch 4: closed-loop eval, plan then play turn by turn (pre-registered 2026-11-19)
 

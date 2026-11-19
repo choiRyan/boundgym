@@ -111,3 +111,7 @@ What the results mean, and the implications drawn from them.
   should start from the coords prompt (pending the levels_rep confirmation) so the reward can go after timing.
 - Consistent with the tokenizer check (multi-cell tokens in dense rows) and the wait-at-edge split (LLMs fail on
   execution, not strategy).
+- **Layout diagnostics (2026-11-19) pin the goal misread on counting from the left of a dense row**: mirrored
+  maps (G first in its row) mostly lose it, and it moves to S (now last in its row); free layouts keep the
+  (0, −1) offset where G is. Not a general "stop one short" error, and not about the edge. The coords prompt
+  (+24 / +30 on fresh levels, confirmed) removes the counting step.
