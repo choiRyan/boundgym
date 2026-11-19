@@ -409,6 +409,43 @@ base unchanged at 33 / 27, scratchpad d3 28 → 29.)
   at ~15% of attempts with a one-cell offset towards S, the edge isn't the cause.
 These are diagnostics; nothing gets promoted. Output `chapter2/results/{mirror,free}/`.
 
+## Ch 4: rollout speed, solve rate vs token budget (counterfactual from saved evals, 2026-11-19)
+
+`chapter4/budget_curve.py`: an attempt that finished within B tokens ends the same way under a cap of B; longer
+ones would be cut off (reward 0). **Validated** against the real think-8k run (ch 1, separate samples): counterfactual
+8k from think32k vs real 8k: d1 86 / 88%, d2 60 / 62%, d3 18 / 18%, d5 4 / 4%, d8 0 / 0%.
+
+ch 3 base and g4, 50 levels × 4 (mixed = share of levels whose 4 samples are neither all solved nor all failed,
+the levels that give GRPO a gradient):
+
+| set, model | cap | solve | mean tokens | solves / M tokens | mixed levels |
+|---|---|---|---|---|---|
+| d3 base | 8k | 16.5% | 7.8k | 21 | 42% |
+| | 12k | 36.5% | 9.7k | 38 | 72% |
+| | 16k | 40.0% | 10.5k | 38 | 74% |
+| | 32k | 41.5% | 10.9k | 38 | 76% |
+| d5 base | 8k | 5.5% | 8.1k | 7 | 16% |
+| | 12k | 12.5% | 11.0k | 11 | 34% |
+| | 16k | 15.5% | 12.8k | 12 | 42% |
+| | 32k | 18.5% | 14.3k | 13 | 44% |
+| d3 g4 | 8k / 12k / 16k / 32k | 26.5 / 45.0 / 53.5 / 53.5% | 7.6 / 9.3 / 10.0 / 10.5k | 35 / 48 / 53 / 51 | 60 / 74 / 76 / 76% |
+| d5 g4 | 8k / 12k / 16k / 32k | 4.0 / 24.0 / 28.5 / 30.5% | 8.1 / 10.7 / 12.1 / 13.2k | 5 / 22 / 24 / 23 | 14 / 56 / 60 / 62% |
+
+Cost model check (g4's own 100 training steps, 32 completions/step): vLLM generation time vs total tokens per step,
+r = 0.98 (fit ≈ 2.4 s per 1k tokens); vs the longest completion only r = 0.51 (92% of steps contain a clipped 16k
+completion anyway). So mean tokens is the right cost unit for generation here, not the batch tail.
+
+Reading:
+- **Capping below the current 16k buys little.** 12k saves ~7% of generation tokens (d3 base 10.5k → 9.7k) and
+  loses solves (40 → 36.5%). Below 12k the GRPO signal collapses: at 8k only 42% of d3 levels (16% of d5) are
+  mixed vs 74% at 16k. **That is the budget part of why g1/g2 (8k) didn't move and g4 (16k) did** (consistent
+  with g2's group check, 74% mixed during training on d2–d4).
+- Efficiency (solves per token) is flat from 12k to 32k for base: tokens spent past 12k are mostly on attempts that
+  finish anyway, not on long failures. Most solved attempts come in at 8–12k.
+- g4 solves nothing beyond 16k (its training cap); its gain is solves per token (d3 38 → 51/M), not fewer tokens.
+- So the rollout lever is throughput (tokens/s: FP8 KV cache, concurrency), not the budget. Shorter thinking
+  would have to come from training (a length penalty), which is a different experiment.
+
 ## Ch 4 (early): where a g1 training step goes (profile, 2026-11-09)
 
 g1 config (vLLM 0.45, 2 prompts x 8, 8k budget), 3 steps, ~255 s/step:

@@ -101,3 +101,7 @@ Add one when an issue teaches something that would bite again somewhere else.
 - When a number goes in a summary, write down its protocol (samples, budget, levels) next to it.
 - **Read times from the machine; don't infer them.** Twice a run's start time was guessed from conversation flow,
   and both guesses were ~12 h off (09:05 vs 21:47; morning vs 20:57). Stamp logs with `date` at launch and quote that.
+- **Before spending GPU on a budget question, check the counterfactual from saved long-budget runs.** Truncating
+  a 32k eval at B (solved iff finished within B tokens) matched a real 8k run within 2 pts on every set, and it
+  also gives the GRPO "mixed group" share per budget. That would have predicted the 8k runs (g1/g2) had too little
+  signal before ~2 days of training.

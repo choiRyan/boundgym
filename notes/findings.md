@@ -73,3 +73,10 @@ What the results mean, and the implications drawn from them.
   enriched for off-at-t−1 as in base. The largest single error is reading the grid (which character is at which
   (row, col)), consistent with the ch 2 result that spelling out the schedule barely helps.
 
+
+## Rollout budget (ch 4, 2026-11-19)
+- **The 8k budget starved GRPO of signal**: counterfactually only 42% of d3 levels (16% of d5) have mixed groups at
+  8k vs 74% at 16k (base model, 4 samples). This explains g1/g2 (8k: only shorter outputs) vs g4 (16k: first gain)
+  better than "8k rewards thinking faster" alone. Cuts below 16k save few tokens (12k: −7%) because generation
+  cost is total tokens (r = 0.98 per step), and most of those go into attempts that finish by 12k anyway.
+  Speed has to come from throughput or trained-in brevity, not a lower cap. (results.md, "rollout speed")

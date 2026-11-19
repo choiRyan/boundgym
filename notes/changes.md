@@ -80,3 +80,5 @@ Every change made to the code as delivered in the chapter 1 kit, and why.
   `chapter2/levels_free/` (seeds 3,000,000+); tested (optimal confirmed, reproducible, mirrored plans work).
   `chapter2/eval_layout.sh`. `failure_taxonomy.py`: `--levels DIR`; stop-short counterfactual is now one extra
   move in any direction (37 pass).
+- `chapter4/budget_curve.py` (2026-11-19): solve rate / mean tokens / solves per M tokens / mixed-group share vs a
+  token cap, counterfactual from saved 32k evals; validates against the real ch 1 think-8k run.
