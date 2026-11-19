@@ -390,6 +390,25 @@ Step time is 15–20 min (mean ~18): generation+scoring 7–11 min, logprobs ~4,
 <2 h; fewer steps (50 ≈ 15 h) with the decision rule unchanged; or the d3–d5 levels now, since half the groups were
 saturated at step 1 anyway.
 
+## Ch 3 run g6: g5 on d3–d5 levels, 50 steps (pre-registered 2026-11-19)
+
+Replaces g5 (stopped at step 8 with no checkpoint; the user agreed to all three changes). Changes from g5:
+`--difficulties 3,4,5` (g5 step 1 had half the groups saturated on d2–d4), `--max-steps 50` (~15 h at ~18
+min/step; the LR is constant after a 5-step warmup, so this only shortens the run), `--save-steps 5` (a pause costs
+< 2 h; 10 × 768 MB). Everything else as g5: coords prompt, training seeds 0+ (eval sets are 1M+ / 2M+, so no overlap
+even though d5 is now trained on), 4 levels × 8 tries, 16k, LR 1e-5, LoRA r 32, cut-offs scored 0.
+
+Expected: steps somewhat slower than g5 (d5 completions are longer, more get cut off); `frac_reward_zero_std` well
+below g5's 0.5 (coords d5 groups were ~76% mixed in the 16k counterfactual).
+
+**Decision rule** (same as g5, on checkpoint-50): `PROMPT=coords chapter3/eval_ckpt.sh` on d3 + d5, 50 × 4, 32k,
+paired against `chapter4/results/coords`. Promote if the 95% CI excludes 0 (positive) on d3 or d5 → confirm on
+`levels_rep/` vs `chapter4/results_rep/coords`. Mechanism readout: hazard deaths and their t−1 enrichment. A d5 gain
+with d3 flat is still a promote (d5 is trained on now, but on different seeds).
+
+Then, same script: the abab probe (base coords, base coords_timeline, g6) and the coords_timeline screen on d3/d5,
+both as pre-registered earlier.
+
 ## Ch 4: map-reading screen, explicit coordinates, base 4B, no training (started 2026-11-19)
 
 Prompt variant `coords` (`boundgym/render.py`): the modulo prompt, unchanged, plus one block after the map listing

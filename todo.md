@@ -4,11 +4,11 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 `- [ ] (chN) text` or `- [x] (chN) text`. Move items between sections as they progress; keep Done as the record.
 
 ## Now
-- [ ] (ch3) g5 = g4 config + coords prompt, 100 steps (~14 h, full GPU), queued after the eval queue (`chapter3/queue_g5.sh`); decision rule in results.md
+- [ ] (ch3) g6 = g5 on d3–d5 levels, 50 steps (~15 h, full GPU), checkpoints every 5; `chapter3/run_g6.sh` trains then runs the evals below. **Ready, not started: waiting for the user to free the GPU.** Decision rule in results.md (g5 was stopped at step 8, superseded)
 
 ## Next
-- [ ] (ch4) Timing-aid screen `coords_timeline` (coords + per-step schedule), d3+d5 + abab probe, paired vs coords; after g5 (pre-registered)
-- [ ] (ch4) Eval coords on the abab probe set (`chapter5/levels_abab`, 60 × 4): baseline for timing fixes
+- [ ] (ch4) Timing-aid screen `coords_timeline` (coords + per-step schedule), d3+d5 + abab probe, paired vs coords; in `run_g6.sh` after g6 (pre-registered)
+- [ ] (ch4) Eval coords on the abab probe set (`chapter5/levels_abab`, 60 × 4): baseline for timing fixes; in `run_g6.sh`
 
 ## Later
 - [ ] (ch4) Closed loop with thinking-on turns (short budget, e.g. 1k): does per-turn reasoning make the model act on "next cell ACTIVE"? (thinking-off: ignores it ~75%)
