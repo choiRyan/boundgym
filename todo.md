@@ -6,10 +6,10 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 ## Now
 
 ## Next
-- [ ] (ch4) Screen a per-tick scratchpad (model writes t, position, hazard states each move) by prompting base 4B at 32k, no training (~2 h GPU); targets both the timing off-by-one and position-tracking failures
+- [ ] (ch4) Screen a map-reading fix by prompt, no training (~1.75 h GPU each): e.g. explicit coordinates (S, G, hazard and wall cells listed as (row,col)) and/or a spaced grid; target the goal-at-col−1 misread (ceiling +14–16 pts). Same protocol, paired vs ch3 base
+- [ ] (ch2) Generator check: goal is always in the last column and start in column 0; consider varying it in new levels (doesn't change the frozen sets)
 
 ## Later
-- [ ] (ch4) If the scratchpad helps: GRPO with it on 4B, at whatever budget keeps cut-offs low
 - [ ] (ch4) Step-time levers: FP8 KV cache (TRL patch), Liger fused loss for micro-batch > 1; rent an H100 / 2-GPU server mode only for long confirm runs
 - [ ] (ch3) Shaped reward run (`--shaped`) if the strict reward stays flat
 - [ ] (ch4) Rollout speed: solve rate vs tokens trade-off (profile data from g1/g2 is a start)
@@ -18,6 +18,7 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [ ] (ch6) Publish: README with `docs/media` GIFs (don't upload media anywhere before this)
 
 ## Done
+- [x] (ch4) Scratchpad screen: n.s. (d3 +1 [−8, +9], d5 −4 [−11, +2]), no GRPO. Trace check: map misreads are the top error; stop-shorts are the goal read one column left (also in base and g4, ceiling +14–16); the timing off-by-one stays (traces starting at t=0)
 - [x] (ch3) Write-up: `chapter3/WRITEUP.md`
 - [x] (ch3) Replication on fresh levels: d3 +14 [+3, +24], d5 +6 [−2, +14]; pooled d3 +12.8 [+6.2, +19.2], d5 +9.0 [+3.2, +14.5]
 - [x] (ch3) g4 eval at 32k: d3 54% (+12 [+4, +20]), d5 30% (+12 [+4, +20]) vs base, first significant gain

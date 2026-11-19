@@ -45,6 +45,7 @@ What the results mean, and the implications drawn from them.
   26% walking into walls mid-plan (lost track of position), 20% plans that stop short. Hazard deaths lean
   one-tick-early (off at t−1 in 82% vs 70% by chance), a partial off-by-one. Implication for weight editing:
   there's one narrow target (timing), not a removable obstacle like the looping in the weight-space post.
+  *Update 2026-11-17:* the "stop short" share turned out to be one cause, the goal read one column left (below).
 
 ## Implications for ch 3 (GRPO)
 - **4B looks like the right target:** clean format, d3–d5 in the useful band (44% / 22%), and 14B shows the
@@ -53,3 +54,16 @@ What the results mean, and the implications drawn from them.
 - Cheaper lever to try first: prompt format (per-step hazard timeline instead of the modulo rule).
 - The reward depends on `parse_moves`. The stray-tag bug (see [issues.md](issues.md)) would have punished correct answers during
   training, which is a reason to keep the parser covered by tests.
+
+- **"Plans that stop short" are a map-reading error, not planning (ch 4 scratchpad screen, 2026-11-17).** The goal is
+  always in the last column; the model reads it as one column further left (ceiling, not a measured gain). 35/35 base d3 stop-shorts end at
+  (goal row, goal col − 1); one extra `R` would lift base from 42 → 58% (d3) and 18 → 32% (d5). g4 still makes the
+  error (28 / 25 one-R-fixable attempts). Likely cause: counting characters in a dense row like `SCCB...G`
+  (tokenized runs of dots); a hypothesis until a coordinates / spaced-grid prompt tests it. The per-tick trace shows the same thing directly (G written at col − 1 in 30+ traces
+  per set), plus hazards placed on the wrong cell.
+- **The scratchpad itself doesn't help** (d3 +1 [−8, +9], d5 −4 [−11, +2]). Its traces split the errors: the
+  modulo test is rarely wrong when tick and cell are right (2 / 1), but the tick count still is. 10 / 25 traces
+  start at t=0 for the first move (the pre-move-time off-by-one, now seen directly), and hazard deaths stay
+  enriched for off-at-t−1 as in base. The largest single error is reading the grid (which character is at which
+  (row, col)), consistent with the ch 2 result that spelling out the schedule barely helps.
+

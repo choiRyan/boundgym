@@ -91,5 +91,29 @@ Rules:
 Give your final answer as space-separated moves, for example <moves>R R D W R</moves>."""
 
 
+SCRATCHPAD_METHOD = """
+
+Method (required): track the state one tick at a time. When you check a route, write one line per move:
+  t=<new t> <move> (<row>,<col>) <cell>: <check>
+where t is the value AFTER the move, (row,col) is the cell after the move (U is row-1, D row+1, L col-1, R col+1),
+<cell> is its map character, and <check> is "safe" for a non-hazard cell, or for a hazard cell the explicit test
+at the new t, e.g. "7%4=3 in {2,3} ACTIVE -> dead" or "8%4=0 not in {2,3} -> safe".
+Example lines:
+  t=1 R (0,1) .: safe
+  t=2 D (1,1) A: 2%4=2 in {2,3} ACTIVE -> dead
+If a line ends in dead, a wall, or off the map, change the plan (a W wait often fixes timing) and re-check from there.
+
+Before the final answer, copy the trace of your chosen route, one line per move, inside <trace></trace>.
+Then give the moves."""
+
+
+def render_prompt_scratchpad(level: Level) -> str:
+    """The modulo prompt plus a required per-tick trace (new t, position, explicit hazard test).
+    Targets the hazard-timing off-by-one and position-tracking errors (ch 4 screen)."""
+    base = render_prompt(level)
+    head, tail = base.rsplit("\n\nGive your final answer", 1)
+    return head + SCRATCHPAD_METHOD + "\n\nGive your final answer" + tail
+
+
 # Prompt variants by name. "modulo" is the original and the reference for all ch 1 results.
-PROMPTS = {"modulo": render_prompt, "timeline": render_prompt_timeline}
+PROMPTS = {"modulo": render_prompt, "timeline": render_prompt_timeline, "scratchpad": render_prompt_scratchpad}

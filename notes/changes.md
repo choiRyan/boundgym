@@ -62,3 +62,8 @@ Every change made to the code as delivered in the chapter 1 kit, and why.
   snapshot (`docs/figures/dashboard.png`, LFS). progress.md status trimmed to current; dashboard explainer no longer
   says the budget is 8k (2026-11-14).
 - Demo media: even frame timing (viz.evenly_timed; side_by_side/stack no longer take the max duration), WebM + MP4 for every animation, *.webm in LFS (2026-11-14).
+- **Scratchpad screen (2026-11-17):** `boundgym/render.py`: `render_prompt_scratchpad()` = the modulo prompt plus a
+  required per-tick trace and a final `<trace>` block; `PROMPTS["scratchpad"]`. `render_prompt` and `SYSTEM_PROMPT`
+  untouched. Test added (30 pass). `scripts/serve.sh`: `VLLM_MEM` env var for the vLLM memory share (default 0.85,
+  unchanged). `chapter4/trace_check.py` (new): first point where the final trace diverges from the real simulation
+  (t / move / pos / map cell / hazard verdict; trace length mismatch reported separately).

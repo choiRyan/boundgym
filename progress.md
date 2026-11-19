@@ -12,11 +12,18 @@ Storyline from `chapter1/README.md`:
 | 1 | Build the env (generator, exact solver, verifier = RL reward), get a first LLM baseline curve | **Exit task done**: env verified, "before" curves for 1.7B / 4B / 14B-AWQ |
 | 2 | Evaluate properly (models, prompts, think vs no-think) | **Done**: think/no-think, budget, model size, prompt format; demo media |
 | 3 | GRPO-train a small LLM on it (TRL, `boundgym/trl_hooks.py`) | **Done (initial validation)**: g4 (16k budget) beats base at 32k. Fresh levels: d3 +14 [+3, +24], d5 +6 [−2, +14] n.s. Clear gain at training difficulty, smaller transfer to d5. [Write-up](chapter3/WRITEUP.md). 8k runs only shortened output; g3 (LR 5e-5) collapsed. |
-| 4 | Speed up rollouts (solve rate vs tokens trade-off) | Not started; data from ch 1 already relevant |
+| 4 | Speed up rollouts (solve rate vs tokens trade-off) | **In progress**: prompt screens. Scratchpad n.s.; it exposed a goal-column misread (+14–16 pts if fixed). Rollout speed not started |
 | 5 | Look inside the model | **In progress** (paused): failure taxonomy done (`chapter5/failure_taxonomy.py`); probes not started |
 | 6 | Publish | Not started |
 
-## Current status (2026-11-14): paused after initial validation
+## Current status (2026-11-17): scratchpad screen done; map-reading fix is next
+
+- **Scratchpad screen (2026-11-17): n.s.** (d3 +1 [−8, +9], d5 −4 [−11, +2]), so no GRPO with it. Its trace check
+  found the bigger issue: **"stopped short" failures are the model reading the goal one column left of where it is**
+  (the goal is always in the last column). Base d3 35/35 stop-shorts end at goal col − 1; one extra `R` would take base
+  42 → 58% (d3), 18 → 32% (d5) (a ceiling, not a measured gain). g4 still has it. The timing off-by-one remains
+  (some traces start at t=0 for the first move); the modulo test itself is rarely wrong. Next: a prompt screen that fixes map reading (explicit coordinates / spaced grid).
+  Details: [notes/results.md](notes/results.md) (ch 4 scratchpad section). GPU free; dashboard running.
 
 - **The environment can teach a measurable planning gain.** g4 (Qwen3-4B, LoRA GRPO, 100 steps at a 16k budget)
   beats base at 32k on held-out levels. On fresh levels generated afterwards (the only unbiased test, since g4 was

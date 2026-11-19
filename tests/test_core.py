@@ -169,3 +169,13 @@ def test_verifier_format_rules():
     assert simulate(l, list("RWRRR") + list("UUUU")).success         # moves after reaching G are ignored
     assert reward(l, "<think><moves>RWRRR</moves></think> unsure") == 1.0  # last block counts, wherever it is
     assert reward(l, "<moves>RWRRR</moves> then <moves>RRRR</moves>") == 0.0  # ...and only the last
+
+
+def test_scratchpad_prompt_extends_modulo_and_parses():
+    from boundgym.render import PROMPTS, render_prompt
+    lvl = generate(3, 0)
+    sp, base = PROMPTS["scratchpad"](lvl), render_prompt(lvl)
+    head = base.rsplit("\n\nGive your final answer", 1)[0]
+    assert sp.startswith(head) and sp.endswith(base[len(head):]) and "<trace></trace>" in sp
+    answer = "<trace>\nt=1 R (3,1) C: 1%2=1 in {1} ACTIVE -> dead\n</trace>\n<moves>R W D</moves>"
+    assert parse_moves(answer) == ["R", "W", "D"]

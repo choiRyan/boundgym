@@ -65,6 +65,14 @@ Add one when an issue teaches something that would bite again somewhere else.
   inflated by luck. Generate the replication set *after* choosing the checkpoint. *(ch 3, 2026-11-14.)*
 - **Re-score saved outputs when the scorer changes**, and keep the old label next to the new one.
 
+- **Look at where failures end, not just their label.** "Stopped short" read as a planning failure for two
+  chapters; one counterfactual (append one move, re-simulate) showed it was the same one-column map misread in
+  every attempt, worth more than the RL gain. Cheap checks on the saved outputs come before new GPU runs.
+  *(boundgym ch 4, 2026-11-17.)*
+- **A required self-trace is a diagnostic even when it doesn't raise accuracy.** Asking the model to write state
+  per step (and checking it against the true simulation) showed which belief broke first: map reading, not the
+  timing rule we were targeting. *(boundgym ch 4, 2026-11-17.)*
+
 ## RL on reasoning models
 
 - **The token budget defines what the reward pays for.** With an 8k cap and truncation scored 0, GRPO taught the

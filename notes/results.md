@@ -301,6 +301,66 @@ Reading: d3 replicates almost exactly (+12 → +14). The d5 gain is smaller on f
 original +12 was partly luck; the pooled +9 is the better estimate, and it still excludes 0. Base scored about the
 same on the fresh sets (40% / 23% vs 42% / 18%), so the new levels are comparable.
 
+## Ch 4: per-tick scratchpad screen, base 4B, no training (started 2026-11-17)
+
+Prompt variant `scratchpad` (`boundgym/render.py`): the modulo prompt plus a required per-tick trace, one line per
+move, `t=<new t> <move> (<row>,<col>) <cell>: <explicit hazard test at the new t>`, and a final `<trace>` block
+before `<moves>`. Targets the timing off-by-one and the position-tracking errors from the taxonomy above.
+Protocol = the ch 3 base eval, so it pairs with `chapter3/results/base`: original `levels/` d3 + d5, 50 levels × 4
+samples, 32k, temp 0.6, think on. vLLM at util 0.80 (desktop in use); KV cache 120k tokens, same as at 0.85.
+Output `chapter4/results/scratchpad/`.
+
+**Decision rule (set before the full run):** promote to "GRPO with the scratchpad" if the paired 95% CI vs base
+excludes 0 on d3 or d5 (positive), and the cut-off rate stays within 5 pts of base (d3 1%, d5 5%). A significantly
+negative result drops the idea. Anything else is n.s.: report it, don't train on it.
+
+Smoke (5 d3 levels × 1, not part of the result): 2/5 solved, 0 cut off, 0 bad format, mean 6.5k tokens (base d3
+10.9k). 5/5 wrote a final `<trace>`. Traces already show map-reading errors (wrong hazard letter at a cell, goal
+one column off), so trace accuracy against `simulate()` is a useful second readout.
+
+**Result (full run 21:42–23:26, 1 h 44 min): n.s., so no GRPO with the scratchpad** (rule above).
+
+| set | base | scratchpad | diff [95% CI] | pass@4 | cut off | mean tokens base → scratchpad |
+|---|---|---|---|---|---|---|
+| d3 | 42% | 42% | +1 [−8, +9] | 82% | 2% | 10,933 → 10,223 |
+| d5 | 18% | 14% | −4 [−11, +2] | 36% | 4% | 14,270 → 14,011 |
+
+The format was followed (0 bad format, 399/400 final traces). Only 38–50% of attempts wrote trace lines while
+thinking (mean ~8 lines when they did), so mostly the trace was written after planning, as a summary.
+
+**Trace check** (`chapter4/trace_check.py`: first line where the final trace disagrees with the real simulation):
+
+| first divergence | d3 | d5 | reading |
+|---|---|---|---|
+| consistent | 75 | 23 | (71 / 22 of these solved) |
+| no divergence, but trace length ≠ moves | 6 | 6 | |
+| map cell misread (right position, wrong character) | 60 | 67 | see below |
+| walked into a wall, not flagged | 23 | 23 | |
+| move / t / pos (bookkeeping) | 31 | 71 | t: 10 / 25, pos: 9 / 23 |
+| hazard verdict wrong at the right cell and tick | 2 | 1 | the modulo test itself is rarely wrong |
+
+Only the first divergence is counted, so later columns are conditional on the earlier checks passing. **The timing
+off-by-one is still there:** every `t` divergence (10 / 25) is the trace starting at t=0 for the first move (written
+t = real t − 1 throughout), i.e. checking hazards at the pre-move time; 13 of the 25 on d5 died on a hazard. The
+taxonomy on the scratchpad runs agrees: hazard deaths off at t−1 in 93% (d3, chance 77%) and 80% (d5, chance 64%),
+as enriched as base (82% vs 78%, 82% vs 70%).
+
+Map misreads: **G written one column left of the real goal** in 31 / 33 cases (d3 / d5; offset (0, −1) in 30 / 29,
+(0, −2) in 0 / 4), which almost always ends in stopping short. The rest: a hazard written on a '.' cell (14 / 22) or '.'
+written on a hazard cell (13 / 11), the source of most hazard deaths with a misread.
+
+**The "stopped short" category is a goal-column misread, in every model.** The goal is in the last column of every
+level (all 100), the start in column 0. Ending positions of stopped-short attempts (final position − goal):
+
+| run | d3 | d5 |
+|---|---|---|
+| base | (0, −1) in 35 / 35 | (0, −1) 30, (0, −2) 4 of 39 |
+| scratchpad | (0, −1) in 33 / 37 | (0, −1) 30, (0, −2) 7 of 46 |
+
+Counterfactual: appending one `R` to the stopped-short attempts. Base d3 42% → 58% (+33 attempts), d5 18% → 32% (+27).
+Scratchpad 42 → 56%, 14 → 28%. **g4 still has it**: stopped short 35 / 32, one-R-fixable 28 / 25 of 200, so
+GRPO didn't fix it (g4's gain came from walls and hazards). Ceiling ~+14–16 pts if the misread were fixed and nothing else changed (a counterfactual, not a measured gain; compare g4's measured +12).
+
 ## Ch 4 (early): where a g1 training step goes (profile, 2026-11-09)
 
 g1 config (vLLM 0.45, 2 prompts x 8, 8k budget), 3 steps, ~255 s/step:
