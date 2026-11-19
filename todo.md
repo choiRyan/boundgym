@@ -8,8 +8,10 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [ ] (ch4) Map-reading screen, `coords` prompt (S, G, walls, hazard cells as (row,col) after the map), d3+d5 paired vs ch3 base (~1.75 h); spaced grid next if n.s.
 
 ## Next
+- [ ] (ch4) Closed-loop eval (plan ahead, then time it live): model writes a route plan once (kept in context), then each tick gets position, t and which cells are active now / next tick, and answers one move (go or W). Same levels, paired vs open-loop base. Tests how much of the gap is tracking state over many moves (the heuristic says ~+30 pts possible at d5). Turns ×15 per level: use short/no-think turns
 
 ## Later
+- [ ] (ch2) Moving hazards ("waves": each cell of a bar fires one tick after its neighbour) as an opt-in generator feature; the solver already handles it. Allows pass-through "swap" moves (legal: only the landing cell at the new t is checked). Needs a prompt notation and a check of whether wait-at-edge still keeps up
 - [ ] (ch4) Procedure prompt screen: spell out the wait-at-the-edge rule (shortest path; before each step check the cell at the new t; wait if active; detour if no gap) — low prior given the split result (strategy isn't the bottleneck), but cheap (~1.75 h)
 - [ ] (ch3) Execution warm start: SFT on solver/heuristic traces written as explicit per-tick reasoning (cell read, t, hazard test), then GRPO; tests whether teaching "execution" beats RL alone
 - [ ] (ch4) Step-time levers: FP8 KV cache (TRL patch), Liger fused loss for micro-batch > 1; rent an H100 / 2-GPU server mode only for long confirm runs
