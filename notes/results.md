@@ -377,6 +377,12 @@ against `chapter4/results/coords`. Promote if the 95% CI excludes 0 (positive) o
 `levels_rep/` vs `chapter4/results_rep/coords`. Mechanism readout: hazard deaths and their t−1 enrichment (the
 error coords leaves). Also report g5 vs g4 + coords would be the obvious extra; it isn't needed for the decision.
 
+Started 2026-11-19 14:46 (`chapter3/queue_g5.sh`, after the eval queue); peak so far 27.9 GB. Step 1 (15:05,
+~18 min/step; same levels as g4's step 1): reward 0.84 (g4 0.59), clipped 6% (g4 12.5%), **half the groups all
+one result (`frac_reward_zero_std` 0.5; g4 0.0)**. The saturation predicted above: on d2–d4 the coords prompt
+already solves most groups, so the effective batch is about halved. Kept as pre-registered (one step is noise); it
+strengthens the case for d3–d5 levels in the follow-up. Watch `frac_reward_zero_std` over steps 1–25.
+
 ## Ch 4: map-reading screen, explicit coordinates, base 4B, no training (started 2026-11-19)
 
 Prompt variant `coords` (`boundgym/render.py`): the modulo prompt, unchanged, plus one block after the map listing
