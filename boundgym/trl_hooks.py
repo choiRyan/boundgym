@@ -16,14 +16,16 @@ from .render import SYSTEM_PROMPT, render_prompt
 from .verify import reward
 
 
-def make_records(difficulties, n_per: int, seed_start: int = 0) -> list[dict]:
+def make_records(difficulties, n_per: int, seed_start: int = 0, prompt: str = "modulo") -> list[dict]:
+    from .render import PROMPTS
+    render = PROMPTS[prompt]
     out = []
     for d in difficulties:
         for i in range(n_per):
             lvl = generate(d, seed_start + i)
             out.append({
                 "prompt": [{"role": "system", "content": SYSTEM_PROMPT},
-                           {"role": "user", "content": render_prompt(lvl)}],
+                           {"role": "user", "content": render(lvl)}],
                 "level": lvl.to_json(),
                 "difficulty": d,
             })

@@ -87,3 +87,5 @@ Every change made to the code as delivered in the chapter 1 kit, and why.
 - `boundgym/patterns.py` (2026-11-19): `generate_bound()` bound-style pattern levels (abab / sweep_r / sweep_l /
   diag sections, one-tick windows, safe columns between). `make_levels.py --bound`; `chapter2/levels_bound/` d3, d5
   (seeds 4,000,000+); tests (41 pass). `chapter4/closed_loop.py`: plan-then-play eval (`--info pos|local`).
+- `train_grpo.py --prompt` / `make_records(prompt=)` (default modulo; resume refuses a prompt change; old args.json
+  without the key count as modulo). `eval_ckpt.sh`: `PROMPT=coords`. `chapter3/queue_g5.sh` (2026-11-19).

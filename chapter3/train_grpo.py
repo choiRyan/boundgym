@@ -23,6 +23,7 @@ ap.add_argument("--prompts-per-step", type=int, default=2)
 ap.add_argument("--lr", type=float, default=1e-5)
 ap.add_argument("--lora-r", type=int, default=32)
 ap.add_argument("--vllm-mem", type=float, default=0.45)
+ap.add_argument("--prompt", default="modulo", help="prompt variant (boundgym.render.PROMPTS); coords from g5 on")
 ap.add_argument("--shaped", action="store_true", help="partial credit (0.2 x progress) for failures")
 ap.add_argument("--save-steps", type=int, default=25)
 ap.add_argument("--no-mask-truncated", action="store_true",
@@ -55,8 +56,9 @@ if a.resume:
     # The data order and step accounting depend on these; refuse to resume with different ones.
     saved = json.load(open(os.path.join(out, "args.json")))
     same = ["model", "difficulties", "n_per", "max_completion", "num_generations", "prompts_per_step",
-            "lr", "lora_r", "shaped", "no_mask_truncated"]
-    diff = {k: (saved.get(k), getattr(a, k)) for k in same if saved.get(k) != getattr(a, k)}
+            "lr", "lora_r", "shaped", "no_mask_truncated", "prompt"]
+    diff = {k: (saved.get(k, "modulo" if k == "prompt" else None), getattr(a, k)) for k in same
+            if saved.get(k, "modulo" if k == "prompt" else None) != getattr(a, k)}
     if diff:
         sys.exit(f"args differ from {out}/args.json (saved, now): {diff}")
     with open(os.path.join(out, "resumes.jsonl"), "a") as f:
@@ -75,7 +77,7 @@ if a.profile:
             _pf.flush()
     _prof.ProfilingContext._log_metrics = _log_metrics
 
-ds = Dataset.from_list(make_records([int(d) for d in a.difficulties.split(",")], a.n_per)).shuffle(seed=0)
+ds = Dataset.from_list(make_records([int(d) for d in a.difficulties.split(",")], a.n_per, prompt=a.prompt)).shuffle(seed=0)
 
 cfg = GRPOConfig(
     output_dir=out,

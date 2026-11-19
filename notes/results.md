@@ -361,6 +361,22 @@ Counterfactual: appending one `R` to the stopped-short attempts. Base d3 42% →
 Scratchpad 42 → 56%, 14 → 28%. **g4 still has it**: stopped short 35 / 32, one-R-fixable 28 / 25 of 200, so
 GRPO didn't fix it (g4's gain came from walls and hazards). Ceiling ~+14–16 pts if the misread were fixed and nothing else changed (a counterfactual, not a measured gain; compare g4's measured +12).
 
+## Ch 3 run g5: g4 config on the coords prompt (pre-registered 2026-11-19)
+
+One change from g4: `--prompt coords` (the training prompts gain the (row, col) cell list). Same seeds and level
+order (d2–d4, 2,000 per difficulty, seed 0+), 4 levels × 8 tries, 16k, LR 1e-5, LoRA r 32, vLLM 0.55, cut-offs
+scored 0, 100 steps, full checkpoints every 25 (resumable). ~14 h of training; the GPU is fully used (g4 peaked at
+28–29 GB). Queued after the closed-loop / pattern evals.
+
+Signal check before the run (from the coords evals, 16k counterfactual): chance a group of 8 is mixed ≈ 65% (d3),
+76% (d5) vs base 69% / 39%. d3 groups start to saturate (14 of 50 levels solved 4/4), d2 more so; d4 should sit
+between. If g5 is n.s., the first follow-up is d3–d5 training levels, not more steps.
+
+**Decision rule:** eval checkpoint-100 with `PROMPT=coords chapter3/eval_ckpt.sh` (d3 + d5, 50 × 4, 32k), paired
+against `chapter4/results/coords`. Promote if the 95% CI excludes 0 (positive) on d3 or d5 → confirm on
+`levels_rep/` vs `chapter4/results_rep/coords`. Mechanism readout: hazard deaths and their t−1 enrichment (the
+error coords leaves). Also report g5 vs g4 + coords would be the obvious extra; it isn't needed for the decision.
+
 ## Ch 4: map-reading screen, explicit coordinates, base 4B, no training (started 2026-11-19)
 
 Prompt variant `coords` (`boundgym/render.py`): the modulo prompt, unchanged, plus one block after the map listing

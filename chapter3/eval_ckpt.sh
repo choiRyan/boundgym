@@ -3,6 +3,7 @@
 #   chapter3/eval_ckpt.sh chapter3/runs/g1-4b-d234-8k/checkpoint-100 [sets] [samples] [limit] [max_tokens]
 # Writes chapter3/results/<tag>/ for "base" (only if missing) and the checkpoint; compare with
 #   .venv/bin/python chapter3/compare.py chapter3/results/base chapter3/results/<tag>
+# PROMPT=coords chapter3/eval_ckpt.sh ...  evaluates with the coords prompt; compare against chapter4/results/coords
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 CKPT=$(cd "$1" && pwd)
@@ -25,8 +26,9 @@ for i in $(seq 1800); do
 done
 curl -sf localhost:8000/v1/models | grep -q "\"id\":\"$TAG\"" || { echo "server failed"; tail -30 "$LOG"; exit 1; }
 
-EV=".venv/bin/python -u scripts/eval_openai.py --sets $SETS --limit $LIMIT --samples $SAMPLES --max-tokens $MAXTOK --timeout 3600"
-if [ ! -d chapter3/results/base ]; then
+PROMPT=${PROMPT:-modulo}  # PROMPT=coords for runs trained on it (g5+); its base is chapter4/results/coords
+EV=".venv/bin/python -u scripts/eval_openai.py --sets $SETS --limit $LIMIT --samples $SAMPLES --max-tokens $MAXTOK --timeout 3600 --prompt $PROMPT"
+if [ "$PROMPT" = modulo ] && [ ! -d chapter3/results/base ]; then
   echo "== base =="; $EV --model $BASE --out chapter3/results/base
 fi
-echo "== $TAG =="; $EV --model "$TAG" --out "chapter3/results/$TAG"
+echo "== $TAG ($PROMPT) =="; $EV --model "$TAG" --out "chapter3/results/$TAG"

@@ -86,6 +86,10 @@ def test_trl_hooks():
     good = "<moves>" + " ".join(solve(lv)) + "</moves>"
     conv = [[{"role": "assistant", "content": good}], [{"role": "assistant", "content": "nope"}]]
     assert boundgym_reward(conv, [recs[0]["level"]] * 2) == [1.0, 0.0]
+    from boundgym.render import render_prompt_coords
+    rc = make_records([2], 3, prompt="coords")
+    assert rc[0]["level"] == recs[0]["level"] and rc[0]["prompt"][1]["content"] == render_prompt_coords(lv)
+    assert recs[0]["prompt"][1]["content"] == render_prompt(lv)            # default unchanged
 
 
 def test_timeline_prompt_matches_hazard_rule():
