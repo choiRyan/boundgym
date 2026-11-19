@@ -105,3 +105,7 @@ Add one when an issue teaches something that would bite again somewhere else.
   a 32k eval at B (solved iff finished within B tokens) matched a real 8k run within 2 pts on every set, and it
   also gives the GRPO "mixed group" share per budget. That would have predicted the 8k runs (g1/g2) had too little
   signal before ~2 days of training.
+- **`pgrep -f PATTERN` inside a shell whose own command line contains PATTERN matches itself and waits forever.**
+  A "wait for the eval to finish, then start the next" loop never fired, and the GPU sat idle for a while.
+  `eval_ckpt.sh` already had the fix (`serv[e]`). Chain jobs sequentially in one script, wait on a PID,
+  or use the bracket trick.

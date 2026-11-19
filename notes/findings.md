@@ -101,3 +101,13 @@ What the results mean, and the implications drawn from them.
   single W there is fatal; waits outside come in pairs. Checked on an 8×6 field: 0 hazard deaths in 5,000 random
   no-W walks, 1,181 with W. A rule a human spots at once; the open question is whether an LLM uses it instead of
   simulating tick by tick. Pass-through "swap" moves are legal (only the landing cell at the new t is checked).
+
+## Map reading was the main bottleneck (ch 4 coords screen, 2026-11-19)
+- Adding an explicit (row, col) list of S, G, walls and hazard cells after the map: **d3 42 → 73% (+32 [+23, +40]),
+  d5 18 → 46% (+28 [+18, +36])**, base 4B, no training. That's 2.5× g4's GRPO gain, and above the 14B (68 / 36%).
+- It fixes more than the goal column: wall collisions halve too. What's left is mostly hazard timing (the t−1
+  off-by-one), which coords doesn't touch.
+- Consequence for ch 3: GRPO on the dense-map prompt spent most of its signal on map reading. The next GRPO run
+  should start from the coords prompt (pending the levels_rep confirmation) so the reward can go after timing.
+- Consistent with the tokenizer check (multi-cell tokens in dense rows) and the wait-at-edge split (LLMs fail on
+  execution, not strategy).

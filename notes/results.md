@@ -383,6 +383,33 @@ Output `chapter4/results/coords/`. Mechanism readout: `chapter5/failure_taxonomy
 Smoke (5 d3 levels × 1, not part of the result): 5/5 solved, 0 bad format, mean 7.1k tokens (scratchpad smoke 2/5,
 base d3 mean 10.9k). Too small to read. Full run started 2026-11-19 02:50.
 
+**Result (full run 02:51–04:19, 1 h 28 min): significant on both sets, promoted** (rule above → confirm on
+`levels_rep/`, running).
+
+| set | base | coords | diff [95% CI] | pass@4 | cut off | mean tokens base → coords |
+|---|---|---|---|---|---|---|
+| d3 | 42% | **73%** | **+32 [+23, +40]** | 98% | 0% | 10,933 → 9,901 |
+| d5 | 18% | **46%** | **+28 [+18, +36]** | 86% | 3% | 14,270 → 13,160 |
+
+For scale: g4 (100 GRPO steps) +12 / +12; 14B-AWQ 68% / 36%. One prompt block lifts the 4B above the 14B.
+Levels never solved in 4 tries: d3 10 → 1, d5 28 → 7. Per level: d3 35 better / 5 worse, d5 32 / 4.
+
+Where the gain comes from (outcome counts of 200, base → coords):
+
+| outcome | d3 | d5 |
+|---|---|---|
+| solved | 83 → 146 | 37 → 92 |
+| stopped short | 35 → **7** | 39 → **10** |
+| walked into a wall | 31 → 17 | 53 → 27 |
+| hazard death | 49 → 30 | 61 → 65 |
+| cut off | 2 → 0 | 10 → 6 |
+
+Mechanism check passed: (0, −1) stop-shorts 35 → 5 (d3), 30 → 6 (d5). The gain is about twice the stop-short
+ceiling (+14–16) because wall collisions also halve: the coordinate list fixes map reading in general, not
+only the goal column. Hazard timing doesn't improve: hazard deaths stay enriched for "off at t−1" (83% vs 71%
+chance d3, 77% vs 66% d5), and d5 hazard deaths don't fall (attempts that used to stop short or hit a wall now get
+further and some die on a hazard). Timing is now the largest remaining error.
+
 ## Ch 2 generator check: layout diagnostics, base 4B (pre-registered 2026-11-19)
 
 Every frozen level has S in column 0 and G in the last column (by design: `generate.py` "start on the left edge,

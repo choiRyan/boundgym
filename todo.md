@@ -5,9 +5,10 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 
 ## Now
 - [ ] (ch2) Generator check: `layout="free"` + `mirror()` added (frozen sets unchanged); diagnostic eval of base on `chapter2/levels_mirror` (paired) and `levels_free`, queued after coords (~3.5 h): is the goal misread about counting along the row, the last column, or stopping one short?
-- [ ] (ch4) Map-reading screen, `coords` prompt (S, G, walls, hazard cells as (row,col) after the map), d3+d5 paired vs ch3 base (~1.75 h); spaced grid next if n.s.
+- [ ] (ch4) Coords confirm on `levels_rep/` (paired vs `chapter3/results_rep/base`), running
 
 ## Next
+- [ ] (ch3) GRPO g5 = g4 config on the coords prompt (if the rep confirm holds): does RL add to the prompt fix, now that what's left is mostly timing? Paired vs coords base
 - [ ] (ch4) Closed-loop eval (plan ahead, then time it live): model writes a route plan once (kept in context), then each tick gets position, t and which cells are active now / next tick, and answers one move (go or W). Same levels, paired vs open-loop base. Tests how much of the gap is tracking state over many moves (the heuristic says ~+30 pts possible at d5). Turns ×15 per level: use short/no-think turns
 
 ## Later
@@ -21,6 +22,7 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [ ] (ch6) Publish: README with `docs/media` GIFs (don't upload media anywhere before this)
 
 ## Done
+- [x] (ch4) Coords screen: **d3 +32 [+23, +40], d5 +28 [+18, +36]** (42 → 73%, 18 → 46%; above 14B). Stop-shorts 35 → 7 / 39 → 10, wall hits halve; hazard timing unchanged. Promoted
 - [x] (ch1) Human-style baseline `wait_at_edge_moves` (no search): 72% d3 / 77% d5 / 64% d8, beats every LLM; LLMs do as well on its detour levels as on its easy ones, so the bottleneck is execution, not strategy
 - [x] (ch4) Rollout speed vs budget (`chapter4/budget_curve.py`, counterfactual validated vs real 8k): caps below 16k save little (12k −7% tokens) and kill GRPO signal (8k: 42% mixed d3 vs 74%); generation cost tracks total tokens (r 0.98). Lever = throughput, not cap
 - [x] (ch4) Scratchpad screen: n.s. (d3 +1 [−8, +9], d5 −4 [−11, +2]), no GRPO. Trace check: map misreads are the top error; stop-shorts are the goal read one column left (also in base and g4, ceiling +14–16); the timing off-by-one stays (traces starting at t=0)
