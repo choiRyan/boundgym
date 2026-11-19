@@ -453,6 +453,18 @@ Expectations, written down before the runs: if state tracking over many moves is
 the plan, so it can detour, which the heuristic can't. If `local` ≈ plan, the model doesn't use the feedback.
 Diagnostic only: this changes the task (the open-loop benchmark stays the reference).
 
+Smoke 1 (3 d3 levels per mode, not a result): the harness works, but 2 of 6 episodes had a correct plan and then
+drifted off it turn by turn (plan `U U R U W R…`, played `U R U R L…`). With thinking off, the model loses its
+place in its own plan. **Design change before any full run:** each turn now shows the "scratch paper" (the plan,
+the moves played so far and the planned next move; `--no-notes` turns it off). That's the human setup too:
+you plan on paper, then execute it while watching.
+
+Smoke 2 (with notes, 5 d3 levels per mode): play followed the plan exactly in 10 / 10 episodes (pos 5/5 solved,
+local 4/5). The one failure is the interesting case: the plan's `W` landed on a hazard at t=7. The local
+message said that cell was ACTIVE, and the model waited anyway. The full runs measure how often the
+feedback changes a move. Queued after the layout runs (`chapter4/queue_closed_bound.sh`: closed local, closed pos,
+then base + coords prompt on `chapter2/levels_bound`).
+
 ## Ch 4: rollout speed, solve rate vs token budget (counterfactual from saved evals, 2026-11-19)
 
 `chapter4/budget_curve.py`: an attempt that finished within B tokens ends the same way under a cap of B; longer

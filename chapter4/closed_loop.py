@@ -4,7 +4,9 @@ Turn 0 (plan): the coords prompt plus a note that play is turn by turn; thinking
 its whole planned route as <moves>...</moves> (so the plan alone is also scored open-loop, same sample).
 Turns 1..max_moves: the model is told the current tick and position (and, with --info local, what each of the
 five moves would land on at the next tick); it answers with one move <move>X</move>, thinking off, short budget.
-Its earlier turns stay in context (thinking text removed), so it can follow or revise its plan.
+Its earlier turns stay in context (thinking text removed). Each turn also shows its "scratch paper": the plan,
+the moves played so far and the planned next move (off with --no-notes: in the smoke test, without notes the
+no-think turns lost their place in the plan and drifted off correct plans).
 The episode ends on reaching G, dying, an illegal move, an unparseable reply, or the move limit.
 
   .venv/bin/python chapter4/closed_loop.py --model Qwen/Qwen3-4B --info pos --sets d3,d5 --limit 50 --samples 4 \
@@ -32,6 +34,8 @@ ap.add_argument("--turn-tokens", type=int, default=256)
 ap.add_argument("--prompt", default="coords", help="base prompt variant for the plan turn")
 ap.add_argument("--info", default="pos", choices=["pos", "local"],
                 help="pos: tick and position each turn; local: also what each move would land on at the next tick")
+ap.add_argument("--no-notes", action="store_true",
+                help="don't show the plan / moves played / planned next move each turn (the 'scratch paper')")
 ap.add_argument("--concurrency", type=int, default=32)
 ap.add_argument("--timeout", type=float, default=3600)
 ap.add_argument("--out", required=True)
@@ -40,7 +44,8 @@ a = ap.parse_args()
 PLAN_NOTE = """
 
 This course is played turn by turn. First, plan your whole route now and give it as <moves>...</moves>.
-After that, each turn you will be told the current tick t and your position (row, col); reply with exactly one
+After that, each turn you will be told the current tick t, your position (row, col) and your notes (your plan and
+how far along it you are); reply with exactly one
 move as <move>X</move> (X is U, D, L, R or W). You may follow your plan or change it."""
 
 
@@ -72,8 +77,12 @@ def cell_char(level, c):
     return h.name if h else "."
 
 
-def state_msg(level, pos, t):
+def state_msg(level, pos, t, plan, played):
     msg = f"t={t}. You are at ({pos[0]},{pos[1]})."
+    if not a.no_notes:  # the scratch paper: the plan as written, and where you are in it
+        nxt = plan[len(played)] if len(played) < len(plan) else "(plan finished)"
+        msg += (f" Your notes: plan {' '.join(plan)}; played so far: {' '.join(played) or '(none)'};"
+                f" planned next move: {nxt}.")
     if a.info == "local":
         parts = []
         for m in "UDLRW":
@@ -101,6 +110,7 @@ def run_one(job):
     plan = parse_moves(text)
     pr = simulate(level, plan) if plan is not None else None
     rec = {"idx": idx, "sample": sample, "seed": level.seed, "difficulty": level.difficulty, "info": a.info,
+           "notes": not a.no_notes,
            "prompt": a.prompt, "plan": "".join(plan or []), "plan_success": bool(pr and pr.success),
            "plan_reason": pr.reason if pr else {"length": "truncated"}.get(finish, "bad_format"),
            "plan_tokens": usage.get("completion_tokens"), "plan_completion": text, "turn_tokens": 0, "turns": []}
@@ -111,7 +121,7 @@ def run_one(job):
     pos, t, moves = level.start, 0, []
     reason = "out_of_moves"
     while t < level.max_moves:
-        msgs.append({"role": "user", "content": state_msg(level, pos, t)})
+        msgs.append({"role": "user", "content": state_msg(level, pos, t, plan, moves)})
         reply, u, _ = chat(msgs, a.turn_tokens, False)
         rec["turn_tokens"] += u.get("completion_tokens") or 0
         rec["turns"].append(reply)
