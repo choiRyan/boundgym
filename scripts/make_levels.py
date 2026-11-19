@@ -2,6 +2,7 @@
 Eval seeds start at 1_000_000 so they never overlap with training seeds (0..).
 
   --layout free          start and goal anywhere (default lr: start in column 0, goal in the last column)
+  --bound                bound-style pattern levels (boundgym/patterns.py; its own difficulty scale 1..6)
   --mirror SRC_DIR       instead of generating, write the left-right mirror of SRC_DIR/d{d}.jsonl (first N levels)
 """
 import argparse, os, sys
@@ -15,6 +16,7 @@ ap.add_argument("--n", type=int, default=100)
 ap.add_argument("--difficulties", default="1,2,3,4,5,6,7,8")
 ap.add_argument("--seed-base", type=int, default=1_000_000)
 ap.add_argument("--layout", default="lr", choices=["lr", "free"])
+ap.add_argument("--bound", action="store_true")
 ap.add_argument("--mirror", default=None, help="source dir to mirror instead of generating")
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
@@ -23,6 +25,9 @@ for d in map(int, a.difficulties.split(",")):
     if a.mirror:
         with open(os.path.join(a.mirror, f"d{d}.jsonl")) as f:
             levels = [mirror(Level.from_json(l)) for l in f][: a.n]
+    elif a.bound:
+        from boundgym.patterns import generate_bound
+        levels = [generate_bound(d, a.seed_base + i) for i in range(a.n)]
     else:
         levels = [generate(d, a.seed_base + i, layout=a.layout) for i in range(a.n)]
     with open(path, "w") as f:

@@ -436,6 +436,23 @@ base unchanged at 33 / 27, scratchpad d3 28 → 29.)
   at ~15% of attempts with a one-cell offset towards S, the edge isn't the cause.
 These are diagnostics; nothing gets promoted. Output `chapter2/results/{mirror,free}/`.
 
+## Ch 4: closed-loop eval, plan then play turn by turn (pre-registered 2026-11-19)
+
+`chapter4/closed_loop.py`. Turn 0: the coords prompt plus "plan your whole route now as <moves>"; thinking on,
+32k. Then one turn per tick: the model is told t and its (row, col) and answers `<move>X</move>`, thinking off,
+256 tokens; earlier turns stay in context. Two information levels:
+- `pos`: tick and position only. The model still has to work out hazards itself, but no longer tracks state
+  over the whole route.
+- `local`: also what each of the 5 moves would land on and whether that cell is active at t+1, i.e. what a
+  human sees on screen. That leaves only "follow the plan, wait if blocked, re-route if needed".
+Each attempt's plan is also scored open-loop (`plan_success`), so closed vs plan is paired **within the same
+sample**; the plan alone should match the coords open-loop result (73 / 46%) as a sanity check.
+
+Expectations, written down before the runs: if state tracking over many moves is a large share of what's left,
+`pos` > plan clearly. `local` should approach the wait-at-edge heuristic (72 / 77%) or beat it: the model has
+the plan, so it can detour, which the heuristic can't. If `local` ≈ plan, the model doesn't use the feedback.
+Diagnostic only: this changes the task (the open-loop benchmark stays the reference).
+
 ## Ch 4: rollout speed, solve rate vs token budget (counterfactual from saved evals, 2026-11-19)
 
 `chapter4/budget_curve.py`: an attempt that finished within B tokens ends the same way under a cap of B; longer
@@ -472,6 +489,27 @@ Reading:
 - g4 solves nothing beyond 16k (its training cap); its gain is solves per token (d3 38 → 51/M), not fewer tokens.
 - So the rollout lever is throughput (tokens/s: FP8 KV cache, concurrency), not the budget. Shorter thinking
   would have to come from training (a length penalty), which is a different experiment.
+
+## Ch 2: bound-style pattern levels (built 2026-11-19; eval pending)
+
+`boundgym/patterns.py`, `generate_bound(d, seed)` (own scale 1..6): sections of fully covered hazard fields, each
+in one rhythm: abab checkerboard (period 2), a wave sweeping right or left one column per tick, or a diagonal
+wave, with a gap when the period exceeds the width. Every cell is active for exactly one tick per period. Sections
+are separated by one safe column (to wait in and change beat); S in column 0, G in the last column. Same
+(period, phase) = one letter, so the solver, verifier and prompts are unchanged. Frozen set
+`chapter2/levels_bound/` d3 (11×6-ish, 2 sections, ~4 letters, optimal 10.4) and d5 (~17×7, 3 sections, ~7.5
+letters, optimal 16.4), seeds 4,000,000+.
+
+| set | oracle | naive | wait+run | wait-at-edge |
+|---|---|---|---|---|
+| bound d3 | 100% | 0% | 32% | **100%** |
+| bound d5 | 100% | 0% | 6% | **100%** |
+
+With one-tick active windows a 2-cell look-ahead always finds a safe step or a safe wait, so the heuristic solves
+every level (the solver needs < 1 wait per level on average). These levels don't test planning depth. They test
+whether the model can read a rhythm (e.g. abab: enter on the beat, never wait inside; a wait between two
+opposite-phase abab sections is a beat change, as in d3 seed 0). Harder variants (longer active windows, sections
+without a safe column between them) are left for later.
 
 ## Ch 4 (early): where a g1 training step goes (profile, 2026-11-09)
 

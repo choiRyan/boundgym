@@ -84,3 +84,6 @@ Every change made to the code as delivered in the chapter 1 kit, and why.
   token cap, counterfactual from saved 32k evals; validates against the real ch 1 think-8k run.
 - `solve.wait_at_edge_moves()` (2026-11-19): human-style baseline (shortest path + wait at the edge, no detours);
   column `edge` in `scripts/baselines.py`; test added (38 pass).
+- `boundgym/patterns.py` (2026-11-19): `generate_bound()` bound-style pattern levels (abab / sweep_r / sweep_l /
+  diag sections, one-tick windows, safe columns between). `make_levels.py --bound`; `chapter2/levels_bound/` d3, d5
+  (seeds 4,000,000+); tests (41 pass). `chapter4/closed_loop.py`: plan-then-play eval (`--info pos|local`).

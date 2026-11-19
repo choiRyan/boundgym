@@ -233,6 +233,9 @@ def test_layout_sets_optimal_and_reproducible(path):
             assert mirror(src[i]).to_json() == l.to_json() and l.goal[1] == 0 and l.start[1] == l.width - 1
             plan = [{"L": "R", "R": "L"}.get(m, m) for m in solve(src[i])]
             assert simulate(l, plan).success                        # mirrored optimal plan works
+        elif "levels_bound" in path:
+            from boundgym.patterns import generate_bound
+            assert generate_bound(l.difficulty, l.seed).to_json() == l.to_json()
         else:
             assert generate(l.difficulty, l.seed, layout="free").to_json() == l.to_json()
 
@@ -252,3 +255,26 @@ def test_wait_at_edge_baseline():
     # stalls (no detour) when no timed gap exists: two-cell bar firing on both odd ticks in a 1-row corridor
     l2 = Level(5, 1, frozenset(), (0, 0), (0, 4), (Hazard("C", ((0, 1), (0, 2)), 2, (1,)),), max_moves=8)
     assert set(wait_at_edge_moves(l2)) == {"W"} and solve(l2) is None
+
+
+def test_bound_patterns():
+    import random
+    from boundgym.patterns import generate_bound
+    for d in range(1, 7):
+        for seed in range(5):
+            l = generate_bound(d, seed)
+            assert l.to_json() == generate_bound(d, seed).to_json()        # deterministic
+            assert len(solve(l)) == l.optimal_moves == _brute_optimal(l)
+            assert not simulate(l, naive_moves(l)).success
+            assert all(len(h.on) == 1 for h in l.hazards)                 # one active tick per period
+    # abab, one section: once in sync, any wait-free walk is safe (a wait inside the field kills).
+    # (With two sections the phases can differ: d3 seed 0 has the solver wait once between them.)
+    l = generate_bound(2, 0, kinds=("abab",))
+    assert len(l.layout) == 1
+    rng = random.Random(0)
+    first = solve(l)
+    for _ in range(200):
+        k = next(i for i, m in enumerate(first) if m != "W" and first[:i + 1].count("R") == 1)
+        walk = first[:k + 1] + [rng.choice("UDLR") for _ in range(6)]   # enter the field as the solver does
+        r = simulate(l, walk)
+        assert r.reason != "hazard" or "W" in walk

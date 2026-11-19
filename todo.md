@@ -8,11 +8,11 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [ ] (ch4) Coords confirm on `levels_rep/` (paired vs `chapter3/results_rep/base`), running
 
 ## Next
+- [ ] (ch2) Eval base 4B (coords prompt) on `chapter2/levels_bound` d3+d5 (~1.5 h): wait-at-edge solves 100%; does the model read the rhythm? Then harder pattern variants (2-tick windows, no safe column between sections) if it's easy
 - [ ] (ch3) GRPO g5 = g4 config on the coords prompt (if the rep confirm holds): does RL add to the prompt fix, now that what's left is mostly timing? Paired vs coords base
 - [ ] (ch4) Closed-loop eval (plan ahead, then time it live): model writes a route plan once (kept in context), then each tick gets position, t and which cells are active now / next tick, and answers one move (go or W). Same levels, paired vs open-loop base. Tests how much of the gap is tracking state over many moves (the heuristic says ~+30 pts possible at d5). Turns ×15 per level: use short/no-think turns
 
 ## Later
-- [ ] (ch2) Bound-style pattern levels (opt-in generator family): hazards as phase groups with 1-tick active windows and spatial offsets: checkerboard "abab" (period 2), sweeps/waves (column or row k fires at t%P==k), diagonals; sections with different rhythms joined by safe cells (phase changes = waits there). Compiles to existing Hazards (one letter per phase group), so solver/verifier/render work unchanged. Questions: does the model find the rule (abab: enter on the beat, never W inside; parity invariant, checked: 0 hazard deaths in 5,000 random no-W walks) instead of tick-by-tick simulation? Does g4 transfer? Swap/pass-through moves are legal
 - [ ] (ch4) Procedure prompt screen: spell out the wait-at-the-edge rule (shortest path; before each step check the cell at the new t; wait if active; detour if no gap) — low prior given the split result (strategy isn't the bottleneck), but cheap (~1.75 h)
 - [ ] (ch3) Execution warm start: SFT on solver/heuristic traces written as explicit per-tick reasoning (cell read, t, hazard test), then GRPO; tests whether teaching "execution" beats RL alone
 - [ ] (ch4) Step-time levers: FP8 KV cache (TRL patch), Liger fused loss for micro-batch > 1; rent an H100 / 2-GPU server mode only for long confirm runs
@@ -22,6 +22,7 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [ ] (ch6) Publish: README with `docs/media` GIFs (don't upload media anywhere before this)
 
 ## Done
+- [x] (ch2) Bound-style pattern generator (`boundgym/patterns.py`: abab, sweeps, diagonal waves; safe columns between sections) + frozen `chapter2/levels_bound` d3/d5; wait-at-edge 100%
 - [x] (ch4) Coords screen: **d3 +32 [+23, +40], d5 +28 [+18, +36]** (42 → 73%, 18 → 46%; above 14B). Stop-shorts 35 → 7 / 39 → 10, wall hits halve; hazard timing unchanged. Promoted
 - [x] (ch1) Human-style baseline `wait_at_edge_moves` (no search): 72% d3 / 77% d5 / 64% d8, beats every LLM; LLMs do as well on its detour levels as on its easy ones, so the bottleneck is execution, not strategy
 - [x] (ch4) Rollout speed vs budget (`chapter4/budget_curve.py`, counterfactual validated vs real 8k): caps below 16k save little (12k −7% tokens) and kill GRPO signal (8k: 42% mixed d3 vs 74%); generation cost tracks total tokens (r 0.98). Lever = throughput, not cap
