@@ -477,3 +477,31 @@ Levers on that side: fused/chunked loss (Liger) to allow micro-batches > 1. On t
 ## Non-LLM baselines (frozen sets)
 
 oracle 100% everywhere; naive 63% d1, 0% after; wait+run 57% d1, 22% d2, 18% d3, 5% d5, 2% d8; random 0%.
+
+**Wait-at-the-edge (human-style heuristic, added 2026-11-19, `solve.wait_at_edge_moves`):** follow a walls-only
+shortest path; step onto the next cell only if it's safe on arrival and a next step from it is safe one tick
+later; otherwise wait (or sidestep if standing still is unsafe). No search, no deliberate detours.
+
+| set | d1 | d2 | d3 | d4 | d5 | d6 | d7 | d8 | rep d3 | rep d5 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| wait-at-edge | 97% | 92% | 72% | 74% | 77% | 63% | 64% | 64% | 78% | 86% |
+
+For scale (32k, think): 4B base 42 / 18% (d3 / d5), g4 54 / 30%, 14B-AWQ 68 / 36%. **A no-search heuristic beats
+every model we ran, by a wide margin at d5+.** When it solves a level it's optimal (median moves / optimal = 1.00).
+Its failures are stalls, not the move limit (lifting the limit ×3 adds ≤ 4 pts): bars that fire on every tick you
+could reach them, which need a detour (e.g. a 2-cell period-2 bar active on odd t: crossing it at full speed
+always lands on the second cell at an odd t). Variants (scratch): looking 2–5 cells ahead instead of 2 is the same
+or worse (more waiting); no sidestep −4 to −22 pts.
+
+LLM solve rate split by whether the heuristic solves the level (first 50 levels, ch 3 protocol):
+
+| run | d3: heuristic solves (38 lv) | d3: needs detour (12 lv) | d5: heuristic solves (38) | d5: needs detour (12) |
+|---|---|---|---|---|
+| 4B base | 41% | 44% | 20% | 12% |
+| 4B g4 | 54% | 52% | 28% | 38% |
+| 4B scratchpad | 41% | 44% | 15% | 12% |
+| 14B-AWQ (1 sample) | 71% | 58% | 32% | 50% |
+
+**The models don't find the detour levels harder** (small n on that side: 12 levels). What separates LLM wins from
+losses isn't the planning depth the level needs. With the map-misread and tick off-by-one results, this points to
+execution (reading the grid, counting ticks) as the bottleneck, not strategy.

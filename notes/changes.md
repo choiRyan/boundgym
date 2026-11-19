@@ -82,3 +82,5 @@ Every change made to the code as delivered in the chapter 1 kit, and why.
   move in any direction (37 pass).
 - `chapter4/budget_curve.py` (2026-11-19): solve rate / mean tokens / solves per M tokens / mixed-group share vs a
   token cap, counterfactual from saved 32k evals; validates against the real ch 1 think-8k run.
+- `solve.wait_at_edge_moves()` (2026-11-19): human-style baseline (shortest path + wait at the edge, no detours);
+  column `edge` in `scripts/baselines.py`; test added (38 pass).

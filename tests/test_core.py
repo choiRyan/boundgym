@@ -241,3 +241,14 @@ def test_default_layout_unchanged():
     # layout="free" is opt-in; the default reproduces the original generator (frozen sets also checked above)
     assert generate(3, 1_000_000).to_json() == generate(3, 1_000_000, layout="lr").to_json()
     assert generate(3, 1_000_000).to_json() != generate(3, 1_000_000, layout="free").to_json()
+
+
+def test_wait_at_edge_baseline():
+    from boundgym import wait_at_edge_moves
+    l = tiny()                                   # S . A . G, A active at even t: running straight dies at t=2
+    assert not simulate(l, naive_moves(l)).success
+    mv = wait_at_edge_moves(l)
+    assert mv == list("WRRRR") and simulate(l, mv).success
+    # stalls (no detour) when no timed gap exists: two-cell bar firing on both odd ticks in a 1-row corridor
+    l2 = Level(5, 1, frozenset(), (0, 0), (0, 4), (Hazard("C", ((0, 1), (0, 2)), 2, (1,)),), max_moves=8)
+    assert set(wait_at_edge_moves(l2)) == {"W"} and solve(l2) is None

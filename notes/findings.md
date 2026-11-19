@@ -80,3 +80,14 @@ What the results mean, and the implications drawn from them.
   better than "8k rewards thinking faster" alone. Cuts below 16k save few tokens (12k: −7%) because generation
   cost is total tokens (r = 0.98 per step), and most of those go into attempts that finish by 12k anyway.
   Speed has to come from throughput or trained-in brevity, not a lower cap. (results.md, "rollout speed")
+
+## A human-style heuristic beats the LLMs (2026-11-19)
+- "Follow the shortest path, wait at the edge of a hazard until it's safe on arrival" (no search, no detours)
+  solves 72% d3 / 77% d5 / 64% d8, vs 4B base 42 / 18%, g4 54 / 30%, 14B-AWQ 68 / 36%. Its only failure is
+  levels that need a detour (no timed gap on the shortest route).
+- LLM success is about the same on those detour levels as on levels the heuristic handles (base d3 44 vs 41%),
+  so the LLM isn't failing for lack of strategy. A model that reliably did "read the cell, count the tick, wait
+  if needed" would roughly double base 4B at d5. Same conclusion as the goal-misread result: execution, not
+  planning.
+- Not a fair comparison as an "upper bound": the heuristic gets exact cell lookups and exact t for free. That is
+  exactly the part the LLM gets wrong.

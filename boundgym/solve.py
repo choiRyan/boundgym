@@ -41,6 +41,38 @@ def naive_moves(level: Level) -> list[str] | None:
     return out
 
 
+def wait_at_edge_moves(level: Level) -> list[str]:
+    """Human-style heuristic, no search: walk a static (walls-only) shortest path; take a shortest-path step only
+    if that cell is safe on arrival and some shortest-path step from it is safe one tick later (a two-cell look
+    ahead); otherwise wait if standing still is safe, else sidestep to any safe neighbour. Never detours on purpose,
+    so it stalls where no timed gap exists along the shortest route (e.g. a bar whose cells fire together on
+    every tick you could reach them). Stops at the move limit or on death."""
+    dist = static_distances(level)
+    if level.start not in dist:
+        return []
+    step = lambda p, m: (p[0] + MOVES[m][0], p[1] + MOVES[m][1])
+    progress = lambda p: [n for n in (step(p, m) for m in "RDUL") if dist.get(n, 1 << 30) == dist[p] - 1]
+
+    def ok(n, t):  # safe on arrival at t, and (unless at G) a safe progress step at t + 1
+        return not level.hazard_active(n, t) and (
+            n == level.goal or any(not level.hazard_active(q, t + 1) for q in progress(n)))
+
+    pos, t, out = level.start, 0, []
+    while pos != level.goal and len(out) < level.max_moves:
+        m = next((m for m in "RDUL" if step(pos, m) in progress(pos) and ok(step(pos, m), t + 1)), None)
+        if m is None:
+            if not level.hazard_active(pos, t + 1):
+                m = "W"
+            else:
+                m = next((m for m in "RDUL" if level.passable(step(pos, m))
+                          and not level.hazard_active(step(pos, m), t + 1)), "W")
+        out.append(m)
+        pos, t = step(pos, m), t + 1
+        if level.hazard_active(pos, t):
+            break
+    return out
+
+
 def solve(level: Level, max_moves: int | None = None) -> list[str] | None:
     limit = level.max_moves if max_moves is None else max_moves
     L = level.cycle
