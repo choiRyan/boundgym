@@ -115,3 +115,11 @@ What the results mean, and the implications drawn from them.
   maps (G first in its row) mostly lose it, and it moves to S (now last in its row); free layouts keep the
   (0, −1) offset where G is. Not a general "stop one short" error, and not about the edge. The coords prompt
   (+24 / +30 on fresh levels, confirmed) removes the counting step.
+
+## Closed loop and rhythm levels (2026-11-19)
+- **Plan-then-play doesn't help a 4B with thinking-off turns**: closed-loop ≈ its own plan (local 61 / 41% vs
+  plan 66 / 40%). Told the next planned cell is ACTIVE, it plays it anyway ~75% of the time; its deviations break
+  about as many good plans as they rescue. The human trick needs per-turn reasoning the model doesn't do unprompted.
+- **Rhythm levels: abab is the hardest pattern for the model and the easiest for a human.** Deaths are on entry
+  (wrong beat), not from waiting inside. Period 2 turns the t−1 off-by-one into certain death, so abab entry is
+  a clean probe for the timing error. A wave you ride from behind is nearly free.

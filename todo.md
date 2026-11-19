@@ -5,13 +5,14 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 
 ## Now
 - [ ] (ch3) g5 = g4 config + coords prompt, 100 steps (~14 h, full GPU), queued after the eval queue (`chapter3/queue_g5.sh`); decision rule in results.md
-- [ ] (ch4) GPU queue (`chapter4/queue_closed_bound.sh`, from 09:43): closed-loop local, closed-loop pos, base + coords on `levels_bound`
 
 ## Next
-- [ ] (ch2) Eval base 4B (coords prompt) on `chapter2/levels_bound` d3+d5 (~1.5 h): wait-at-edge solves 100%; does the model read the rhythm? Then harder pattern variants (2-tick windows, no safe column between sections) if it's easy
-- [ ] (ch4) Closed-loop eval (plan ahead, then time it live): model writes a route plan once (kept in context), then each tick gets position, t and which cells are active now / next tick, and answers one move (go or W). Same levels, paired vs open-loop base. Tests how much of the gap is tracking state over many moves (the heuristic says ~+30 pts possible at d5). Turns ×15 per level: use short/no-think turns
+- [ ] (ch4) Timing-aid screen on top of coords: coords + per-step schedule (timeline) or an explicit "check the cell at t+1" line. Timeline was n.s. when map misreads dominated (ch 2); with coords, timing is the main error. Paired vs coords (~1.5 h)
+- [ ] (ch5) abab-entry probe set: single-section abab levels where the only failure mode is entering on the wrong beat (t−1 off-by-one, fatal at period 2); use for probes / steering instead of mixed levels
 
 ## Later
+- [ ] (ch4) Closed loop with thinking-on turns (short budget, e.g. 1k): does per-turn reasoning make the model act on "next cell ACTIVE"? (thinking-off: ignores it ~75%)
+- [ ] (ch2) Harder pattern variants: 2-tick windows, sections without a safe column between them
 - [ ] (ch4) Procedure prompt screen: spell out the wait-at-the-edge rule (shortest path; before each step check the cell at the new t; wait if active; detour if no gap) — low prior given the split result (strategy isn't the bottleneck), but cheap (~1.75 h)
 - [ ] (ch3) Execution warm start: SFT on solver/heuristic traces written as explicit per-tick reasoning (cell read, t, hazard test), then GRPO; tests whether teaching "execution" beats RL alone
 - [ ] (ch4) Step-time levers: FP8 KV cache (TRL patch), Liger fused loss for micro-batch > 1; rent an H100 / 2-GPU server mode only for long confirm runs
@@ -21,6 +22,8 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [ ] (ch6) Publish: README with `docs/media` GIFs (don't upload media anywhere before this)
 
 ## Done
+- [x] (ch4) Closed-loop eval: ≈ its own plan (local 61 / 41% vs plan 66 / 40%; pos 65 / 37%); plays a move flagged ACTIVE ~75% of the time. Scratch-paper notes needed to keep its place (smoke). Plan instruction costs −6 to −10 vs coords
+- [x] (ch2) Bound pattern eval (coords): 62% d3 / 20% d5 vs wait-at-edge 100%. abab kills most, on entry (wrong beat), never from waiting inside; riding a rightward wave nearly free
 - [x] (ch4) Coords confirmed on fresh levels: rep d3 +24 [+13, +36], d5 +30 [+20, +40]. Coords is the reference prompt now
 - [x] (ch2) Generator check + layout diagnostics: `layout="free"`, `mirror()`. Mirror n.s. (d3 +0, d5 +7 [−0, +15]); goal misread mostly gone when G is first in its row, moves to S; free layouts keep the (0, −1) offset. Counting from the left, not "one short", not the edge
 - [x] (ch2) Bound-style pattern generator (`boundgym/patterns.py`: abab, sweeps, diagonal waves; safe columns between sections) + frozen `chapter2/levels_bound` d3/d5; wait-at-edge 100%

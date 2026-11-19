@@ -512,6 +512,29 @@ message said that cell was ACTIVE, and the model waited anyway. The full runs me
 feedback changes a move. Queued after the layout runs (`chapter4/queue_closed_bound.sh`: closed local, closed pos,
 then base + coords prompt on `chapter2/levels_bound`).
 
+**Results (local 09:43–11:05, pos 11:05–12:37): closed-loop play doesn't help; the model executes its plan and
+mostly ignores the feedback.**
+
+| run | d3 closed | d3 plan (same samples) | d5 closed | d5 plan |
+|---|---|---|---|---|
+| local (told what each move lands on) | 61% | 66% | 41% | 40% |
+| pos (tick + position only) | 65% | 66% | 37% | 36% |
+| coords open-loop (reference) | 73% | | 46% | |
+
+`chapter4/closed_check.py` (local): when the planned next move was deadly and the message said so ("ACTIVE at
+t=…" / wall), the model **played it anyway in 73 / 97 (d3) and 102 / 137 (d5) cases**; it deviated and survived
+24 / 34 times. It also deviated from safe planned moves 30 / 35 times. Net: 7 / 13 bad plans rescued, 18 / 10
+good plans broken. With position only it's a pure plan follower (1 deviation per set).
+
+Paired vs coords open-loop: closed local d3 −12 [−22, −2], d5 −5 [−14, +4]. The plans alone are also a bit
+worse than plain coords: −6 / −6 (local run, n.s.), −7 [−15, −0] / −10 [−18, −2] (pos run). The "plan, then play
+turn by turn" instruction costs a few points by itself.
+
+Reading: with thinking off on the turns, the 4B treats its plan as fixed and doesn't act on "the next cell is
+active". So the human trick (plan ahead, then time it live) needs per-turn reasoning the model doesn't do
+by default. Thinking-on turns would test that, at ~1k+ tokens × ~15 turns per level. Logged as a later idea; it
+doesn't change the open-loop benchmark.
+
 ## Ch 4: rollout speed, solve rate vs token budget (counterfactual from saved evals, 2026-11-19)
 
 `chapter4/budget_curve.py`: an attempt that finished within B tokens ends the same way under a cap of B; longer
@@ -569,6 +592,28 @@ every level (the solver needs < 1 wait per level on average). These levels don't
 whether the model can read a rhythm (e.g. abab: enter on the beat, never wait inside; a wait between two
 opposite-phase abab sections is a beat change, as in d3 seed 0). Harder variants (longer active windows, sections
 without a safe column between them) are left for later.
+
+**Eval: base 4B + coords prompt (12:37–14:46), 50 levels × 4, 32k:**
+
+| set | solve | pass@4 | hazard | stopped short | cut off | wait-at-edge |
+|---|---|---|---|---|---|---|
+| bound d3 | 62% | 92% | 30% | 7% | 1% | 100% |
+| bound d5 | 20% | 48% | 56% | 16% | 7% | 100% |
+
+Hazard deaths by the pattern of the section they happen in (deaths / sections of that kind in the set):
+
+| pattern | d3 | d5 |
+|---|---|---|
+| abab (period 2) | 33 / 35 | 55 / 49 |
+| diagonal wave | 13 / 26 | 25 / 39 |
+| wave moving left (towards you) | 11 / 18 | 26 / 40 |
+| wave moving right (ride behind it) | 2 / 21 | 5 / 22 |
+
+**abab, the easiest rule for a human, kills most.** Its deaths are almost all on entry (28 / 33, 44 / 55: first
+cell of the field), almost never after waiting inside (0). So the model doesn't break the "never wait inside" rule.
+It steps in on the wrong beat. With period 2, the known timing off-by-one (checking the hazard at the pre-move t)
+is fatal every time, so **abab entry is a clean probe for that one error** (a target for ch 5 probes / steering).
+Riding behind a rightward wave is nearly free (2 / 21).
 
 ## Ch 4 (early): where a g1 training step goes (profile, 2026-11-09)
 
