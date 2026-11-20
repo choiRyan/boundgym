@@ -409,6 +409,10 @@ with d3 flat is still a promote (d5 is trained on now, but on different seeds).
 Then, same script: the abab probe (base coords, base coords_timeline, g6) and the coords_timeline screen on d3/d5,
 both as pre-registered earlier.
 
+Started 2026-11-19 18:48 (`chapter3/run_g6.sh`); peak 28.2 GB. Step 1 (19:11, ~23 min including startup): reward
+0.59, clipped 16% (g5 6%), mean length 11.7k, **`frac_reward_zero_std` 0.25 (g5 0.5)**: twice the share of groups
+that give signal, as intended, at the cost of more cut-offs (the d5 completions run long).
+
 ## Ch 4: map-reading screen, explicit coordinates, base 4B, no training (started 2026-11-19)
 
 Prompt variant `coords` (`boundgym/render.py`): the modulo prompt, unchanged, plus one block after the map listing
