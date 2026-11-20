@@ -310,3 +310,17 @@ def test_abab_probe_set():
         assert simulate(l, shifted).reason == "hazard"
     waits = [solve(l).count("W") for l in levels]
     assert 0.3 < sum(waits) / len(waits) < 0.7                      # balanced: no fixed "wait once" answer
+
+
+def test_hazard_progress_shaping():
+    """hazard_progress pays partial credit for hazard deaths only; walls and stopping short get 0."""
+    from boundgym import Hazard, Level
+    from boundgym.verify import reward
+    # 1x5 corridor, hazard at col 3 active on t=3 (odd); walking straight dies there at t=3
+    l = Level(5, 1, frozenset(), (0, 0), (0, 4), (Hazard("A", ((0, 3),), 2, (1,)),), max_moves=10)
+    assert reward(l, "<moves>RRR</moves>", shaping="hazard_progress") > 0          # hazard death after progress
+    assert reward(l, "<moves>RR</moves>", shaping="hazard_progress") == 0.0        # stopped short
+    assert reward(l, "<moves>U</moves>", shaping="hazard_progress") == 0.0         # off the grid
+    assert reward(l, "<moves>RR</moves>", shaping="progress") > 0                  # old shaping pays stopping short
+    assert reward(l, "<moves>RRWRR</moves>", shaping="hazard_progress") == 1.0
+    assert reward(l, "<moves>RRR</moves>") == 0.0                                  # default is strict

@@ -17,7 +17,7 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [ ] (ch4) Procedure prompt screen: spell out the wait-at-the-edge rule (shortest path; before each step check the cell at the new t; wait if active; detour if no gap) — low prior given the split result (strategy isn't the bottleneck), but cheap (~1.75 h)
 - [ ] (ch3) Execution warm start: SFT on solver/heuristic traces written as explicit per-tick reasoning (cell read, t, hazard test), then GRPO; tests whether teaching "execution" beats RL alone
 - [ ] (ch4) Step-time levers: FP8 KV cache (TRL patch), Liger fused loss for micro-batch > 1; rent an H100 / 2-GPU server mode only for long confirm runs
-- [ ] (ch3) Shaped reward run (`--shaped`) if the strict reward stays flat
+- [ ] (ch3) g7 = g6 + `--shaping hazard_progress` (reward picked offline, `shaping_replay.py`), `chapter3/run_g7.sh`, queued after the g6 evals; kill check at checkpoint-25 (`rollout_mix.py`); rules in results.md
 - [ ] (ch5) Look inside the model: linear probes for position and tick t during the model's reasoning (where does tracking break?)
 - [ ] (ch5) Moonshot: weight edit (direction removal / steering) for the one-tick-early hazard timing error, then the 32k paired eval
 - [ ] (ch6) Publish: README with `docs/media` GIFs (don't upload media anywhere before this)

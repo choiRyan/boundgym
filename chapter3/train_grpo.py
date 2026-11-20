@@ -25,6 +25,8 @@ ap.add_argument("--lora-r", type=int, default=32)
 ap.add_argument("--vllm-mem", type=float, default=0.45)
 ap.add_argument("--prompt", default="modulo", help="prompt variant (boundgym.render.PROMPTS); coords from g5 on")
 ap.add_argument("--shaped", action="store_true", help="partial credit (0.2 x progress) for failures")
+ap.add_argument("--shaping", default="none", choices=["none", "progress", "hazard_progress"],
+                help="hazard_progress: 0.2 x progress for hazard deaths only (g7); --shaped = progress")
 ap.add_argument("--save-steps", type=int, default=25)
 ap.add_argument("--no-mask-truncated", action="store_true",
                 help="keep cut-off completions in the loss (reward 0) instead of masking them out")
@@ -39,7 +41,7 @@ a = ap.parse_args()
 from datasets import Dataset
 from peft import LoraConfig
 from trl import GRPOConfig, GRPOTrainer
-from boundgym.trl_hooks import boundgym_reward, boundgym_reward_shaped, make_records
+from boundgym.trl_hooks import boundgym_reward, boundgym_reward_hazard_progress, boundgym_reward_shaped, make_records
 
 out = os.path.join(ROOT, "chapter3", "runs", a.run)
 os.makedirs(out, exist_ok=True)
@@ -56,9 +58,9 @@ if a.resume:
     # The data order and step accounting depend on these; refuse to resume with different ones.
     saved = json.load(open(os.path.join(out, "args.json")))
     same = ["model", "difficulties", "n_per", "max_completion", "num_generations", "prompts_per_step",
-            "lr", "lora_r", "shaped", "no_mask_truncated", "prompt"]
-    diff = {k: (saved.get(k, "modulo" if k == "prompt" else None), getattr(a, k)) for k in same
-            if saved.get(k, "modulo" if k == "prompt" else None) != getattr(a, k)}
+            "lr", "lora_r", "shaped", "no_mask_truncated", "prompt", "shaping"]
+    dflt = {"prompt": "modulo", "shaping": "none"}  # keys added after older runs started
+    diff = {k: (saved.get(k, dflt.get(k)), getattr(a, k)) for k in same if saved.get(k, dflt.get(k)) != getattr(a, k)}
     if diff:
         sys.exit(f"args differ from {out}/args.json (saved, now): {diff}")
     with open(os.path.join(out, "resumes.jsonl"), "a") as f:
@@ -126,7 +128,8 @@ class MetricsLog(TrainerCallback):
 
 trainer = GRPOTrainer(
     model=a.model,
-    reward_funcs=[boundgym_reward_shaped if a.shaped else boundgym_reward],
+    reward_funcs=[{"progress": boundgym_reward_shaped, "hazard_progress": boundgym_reward_hazard_progress}.get(
+        "progress" if a.shaped else a.shaping, boundgym_reward)],
     args=cfg,
     train_dataset=ds,
     peft_config=peft_cfg,

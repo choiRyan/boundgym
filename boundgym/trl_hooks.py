@@ -40,8 +40,12 @@ def _text(c) -> str:
     return str(c)
 
 
-def boundgym_reward(completions, level, shaped: bool = False, **kwargs) -> list[float]:
-    return [reward(Level.from_json(lv), _text(c), shaped=shaped) for c, lv in zip(completions, level)]
+def boundgym_reward(completions, level, shaped: bool = False, shaping: str | None = None, **kwargs) -> list[float]:
+    return [reward(Level.from_json(lv), _text(c), shaped=shaped, shaping=shaping) for c, lv in zip(completions, level)]
+
+
+def boundgym_reward_hazard_progress(completions, level, **kwargs) -> list[float]:
+    return boundgym_reward(completions, level, shaping="hazard_progress")
 
 
 def boundgym_reward_shaped(completions, level, **kwargs) -> list[float]:

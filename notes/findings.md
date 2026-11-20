@@ -130,5 +130,5 @@ g6 trained the 4B for 50 steps on the coords prompt with d3–d5 levels (chosen 
 d2–d4). Against the coords prompt untrained: d3 +2 [−5, +8], d5 −7 [−14, +1]. On d5 the failures shifted from hazards
 (65 → 51) to illegal moves (27 → 45) and cut-offs (6 → 15). The prompt change gave +30 points; 50 steps of GRPO
 gave nothing measurable on top. The binary reward can't tell a wall hit from a hazard death or a near miss, which is
-the case for the shaped-reward run. The extra illegal moves come from
-dodging instead of waiting (waits per d5 plan 0.76 → 0.44, sidesteps 5.44 → 6.09), with dodges into walls and off the edge.
+the case for the shaped-reward run. The extra illegal moves likely come from
+dodging instead of waiting (a mechanism read off an n.s. run; g7 tests it) (waits per d5 plan 0.76 → 0.44, sidesteps 5.44 → 6.09), with dodges into walls and off the edge.

@@ -438,6 +438,36 @@ hazard deaths (65 → 51) but the dodges aren't checked against walls and edges.
 The user then asked to pause after training; the g6 eval finished (13:48) and the rest of the script (abab probe,
 coords_timeline screen) did not run. `chapter3/run_g6.sh` now skips finished parts: re-running it does only those.
 
+## Ch 3 run g7: g6 + hazard-only shaped reward (pre-registered 2026-11-20)
+
+Why: g6's d5 failures moved from hazards to walls / off-grid, with fewer waits (likely mechanism, from an n.s. run:
+"dodge instead of wait"). The strict reward scores a wall hit, a hazard death and a near miss all 0.
+
+**Reward chosen offline** (`chapter3/shaping_replay.py` on g6's 1,600 training rollouts, no GPU). Candidates, and
+mean partial credit by ending (hazard / illegal / stopped short), groups with signal, corr(reward, waits) within
+hazard deaths:
+- binary: 0 / 0 / 0; 82%; n/a
+- (a) existing `--shaped`, 0.2 × progress for any failure: 0.084 / 0.085 / 0.179; 90%; +0.09. **Rejected:** pays wall
+  hits like hazard deaths and stopping short most, i.e. rewards g6's failure.
+- (b) `hazard_progress`, 0.2 × progress for hazard deaths only: 0.084 / 0 / 0; 90%; +0.09. **Chosen.**
+- (c) 0.2 × min(1, ticks survived / optimal) for hazard deaths only: 0.116 / 0 / 0; 90%; 0.00. Also passes; (b) pays
+  for moving toward G rather than for surviving, and reuses the existing progress measure.
+Neither adds much signal (82 → 90% of groups): the change is the ranking among failures (walls below hazard deaths).
+Note 23% of g6's rollouts are unparsed (cut off at 16k) and get 0 under every variant.
+
+**Run:** `chapter3/run_g7.sh` = g6 exactly (coords, d3–d5, seeds 0+, same data order, 50 steps, save every 5) plus
+`--shaping hazard_progress`. ~17 h + ~1 h eval.
+
+**Decision rules:**
+1. Promote (as before): checkpoint-50 vs `chapter4/results/coords`, paired 50 × 4 on d3 + d5; CI excludes 0 → confirm
+   on `levels_rep/`.
+2. **Mechanism (primary readout), g7 vs g6 on the same eval:** d5 illegal moves (g6 45/200, coords 27) and waits per
+   d5 plan (g6 0.44, coords 0.76). Mechanism confirmed if d5 illegal ≤ 30/200 **and** hazard deaths ≤ 60 (g6 51,
+   coords 65). Illegal ≥ 40 → shaping didn't change behaviour.
+3. **Kill rule at checkpoint-25:** `chapter3/rollout_mix.py chapter3/runs/g7-... 16-25`. g6 over steps 16–25:
+   illegal/parsed 0.086, W/plan 0.37. Stop the run (save ~8 h) if illegal/parsed ≥ 0.086 **and** W/plan ≤ 0.37:
+   neither mechanism moved. (Same levels in the same order as g6, so the comparison is paired by level.)
+
 ## Ch 4: map-reading screen, explicit coordinates, base 4B, no training (started 2026-11-19)
 
 Prompt variant `coords` (`boundgym/render.py`): the modulo prompt, unchanged, plus one block after the map listing
