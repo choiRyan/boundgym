@@ -412,6 +412,11 @@ both as pre-registered earlier.
 Started 2026-11-19 18:48 (`chapter3/run_g6.sh`); peak 28.2 GB. Step 1 (19:11, ~23 min including startup): reward
 0.59, clipped 16% (g5 6%), mean length 11.7k, **`frac_reward_zero_std` 0.25 (g5 0.5)**: twice the share of groups
 that give signal, as intended, at the cost of more cut-offs (the d5 completions run long).
+Steps 1–10 (checkpoint-10 at 22:17; **20.7 min/step → training ends ~12:05 on 11-20**, evals ~3 h after): reward
+0.62 → 0.38 (5-step means), cut-offs 15% → 28%, mean length 10.8k → 12.4k. Not a stop signal: g4 did the same
+(steps 1–5 / 6–10 / 11–15: reward 0.59 / 0.51 / 0.41, cut-offs 9 / 15 / 23%) and recovered by steps 16–20 (0.49, 9%),
+and g5 started the same way (0.82 → 0.67, 6 → 23%). Each step is only 4 levels, so it's noisy. Watch: if cut-offs
+are still ≥ 25% over steps 16–25, length growth (not learning) is eating the reward; note it for the readout.
 
 ## Ch 4: map-reading screen, explicit coordinates, base 4B, no training (started 2026-11-19)
 
