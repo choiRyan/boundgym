@@ -49,7 +49,7 @@ bandwidth; keep the LFS budget at $0 so overage is blocked, not billed. A push s
 | [notes/issues.md](notes/issues.md) | dated log of things that went wrong here | something breaks |
 | [notes/lessons.md](notes/lessons.md) | **project-independent lessons** distilled from the issues; reusable in other projects | an issue teaches something general |
 | [notes/changes.md](notes/changes.md) | changes to the kit's code and why | code changes |
-| [notes/architecture.md](notes/architecture.md) | layout, modules, data flow, contracts | structure changes |
+| [notes/architecture.md](notes/architecture.md) | layout, modules, data flow, system + workflow diagrams, contracts | structure changes |
 | [notes/environment.md](notes/environment.md) | hardware, venvs, capacity | setup changes |
 | [docs/dashboard.md](docs/dashboard.md) | dashboard: start / stop / restart, data sources, troubleshooting | dashboard changes |
 | [notes/demo-media.md](notes/demo-media.md) | the GIFs in `docs/media/` | media regenerated |
