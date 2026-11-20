@@ -417,6 +417,9 @@ Steps 1–10 (checkpoint-10 at 22:17; **20.7 min/step → training ends ~12:05 o
 (steps 1–5 / 6–10 / 11–15: reward 0.59 / 0.51 / 0.41, cut-offs 9 / 15 / 23%) and recovered by steps 16–20 (0.49, 9%),
 and g5 started the same way (0.82 → 0.67, 6 → 23%). Each step is only 4 levels, so it's noisy. Watch: if cut-offs
 are still ≥ 25% over steps 16–25, length growth (not learning) is eating the reward; note it for the readout.
+Checkpoint-25 (03:24), 5-step means of reward / cut-offs / zero-std share: 1–5 0.62 / 15% / 0.20; 6–10 0.38 / 28% /
+0.25; 11–15 0.43 / 31% / 0.10; 16–20 0.55 / 17% / 0.10; 21–25 0.53 / 24% / 0.10. Cut-offs over 16–25 average 20.5%,
+under the 25% watch line: the g4-like dip and recovery. Groups with signal hold at ~90% (g5 step 1: 50%).
 
 ## Ch 4: map-reading screen, explicit coordinates, base 4B, no training (started 2026-11-19)
 
