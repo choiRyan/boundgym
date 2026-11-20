@@ -428,6 +428,13 @@ mean tokens 13.2k → 15.2k. d3 is unchanged in every category. So training move
 off-map and made answers longer, a reshuffle, not a gain. With g1–g4 (modulo prompt) all n.s. or worse, 50 steps of
 GRPO at this scale doesn't beat a better prompt: five runs, no promote.
 
+**Why d5 illegal moves rose (27 → 45; `chapter5/failure_taxonomy.py` + a per-plan count):** spread over 27 of 50
+levels, not a few bad ones. g6 waits less and sidesteps more: per plan, W 0.76 → 0.44, U+D 5.44 → 6.09 (d3: W 0.43 →
+0.32, U+D 4.63 → 4.82). New kinds of illegal move: 10 off the grid (coords: 0), half of them R from column 9, the goal
+column, on the wrong row (overshooting G's column), the rest off the top/bottom edge; 18% start from a hazard cell
+(coords 7%), i.e. dodging out of a hazard into a wall. Reading: training taught "dodge instead of wait", which cuts
+hazard deaths (65 → 51) but the dodges aren't checked against walls and edges. A binary reward can't separate the two.
+
 The user then asked to pause after training; the g6 eval finished (13:48) and the rest of the script (abab probe,
 coords_timeline screen) did not run. `chapter3/run_g6.sh` now skips finished parts: re-running it does only those.
 

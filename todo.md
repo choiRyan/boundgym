@@ -5,7 +5,7 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 
 ## Now
 - [x] (ch3) g6 = g5 on d3–d5 levels, 50 steps: **n.s.** (d3 +2 [−5, +8], d5 −7 [−14, +1]); d5 hazard deaths → wall hits, longer answers. results.md "Ch 3 run g6"
-- [ ] (ch3) Before any g7: look at why d5 illegal moves went up 27 → 45 (failure_taxonomy on g6 d5; wall vs off-map, which step). If it's map reading again, the training reward can't see it as anything but 0, which argues for the shaped-reward run
+- [x] (ch3) Why g6 d5 illegal moves rose: fewer waits, more sidesteps, dodges into walls / off the edge (results.md "Ch 3 run g6"). Feeds the shaped-reward run: penalise illegal moves separately from hazard deaths
 
 ## Next
 - [ ] (ch4) Timing-aid screen `coords_timeline` (coords + per-step schedule), d3+d5 + abab probe, paired vs coords; not run yet (paused at the user's request): `chapter3/run_g6.sh > chapter3/g6.log 2>&1 &` does only the remaining evals (pre-registered)
