@@ -23,10 +23,15 @@ if [ ! -d "$CK" ]; then
 fi
 [ -d "$CK" ] || { echo "no $CK (training didn't finish)"; exit 1; }
 
-echo "== g6 eval $(date '+%F %H:%M') =="
-PROMPT=coords chapter3/eval_ckpt.sh "$CK"
 TAG=${RUN}_checkpoint-50
+if [ -s chapter3/results/$TAG/${TAG}_d5.jsonl ]; then echo "skip g6 eval (exists)"
+else echo "== g6 eval $(date '+%F %H:%M') =="; PROMPT=coords chapter3/eval_ckpt.sh "$CK"; fi
 EV=".venv/bin/python -u scripts/eval_openai.py --max-tokens 32768 --timeout 3600 --samples 4"
+if ! curl -sf localhost:8000/v1/models | grep -q "\"id\":\"$TAG\""; then
+  nohup .vllm-venv/bin/vllm serve Qwen/Qwen3-4B --max-model-len 40960 --gpu-memory-utilization 0.85 --enable-lora \
+    --max-lora-rank 64 --lora-modules "$TAG=$(pwd)/$CK" > chapter3/vllm_eval.log 2>&1 &
+  for i in $(seq 1800); do curl -sf localhost:8000/v1/models 2>/dev/null | grep -q "\"id\":\"$TAG\"" && break; sleep 1; done
+fi
 run() { [ -d "${@: -1}" ] && [ -n "$(ls "${@: -1}" 2>/dev/null)" ] && { echo "skip ${@: -1} (exists)"; return; }; $EV "$@"; }
 echo "== abab probe: base coords / base coords_timeline / g6 coords $(date '+%H:%M') =="
 run --limit 60 --model Qwen/Qwen3-4B --prompt coords --levels chapter5/levels_abab --sets d2 --out chapter5/results/abab_coords

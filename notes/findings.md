@@ -123,3 +123,11 @@ What the results mean, and the implications drawn from them.
 - **Rhythm levels: abab is the hardest pattern for the model and the easiest for a human.** Deaths are on entry
   (wrong beat), not from waiting inside. Period 2 turns the t−1 off-by-one into certain death, so abab entry is
   a clean probe for the timing error. A wave you ride from behind is nearly free.
+
+## GRPO doesn't add to the coords prompt (ch 3 g6, 2026-11-20)
+
+g6 trained the 4B for 50 steps on the coords prompt with d3–d5 levels (chosen so ~90% of groups gave signal, vs 50% on
+d2–d4). Against the coords prompt untrained: d3 +2 [−5, +8], d5 −7 [−14, +1]. On d5 the failures shifted from hazards
+(65 → 51) to illegal moves (27 → 45) and cut-offs (6 → 15). The prompt change gave +30 points; 50 steps of GRPO
+gave nothing measurable on top. The binary reward can't tell a wall hit from a hazard death or a near miss, which is
+the case for the shaped-reward run.

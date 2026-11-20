@@ -421,6 +421,16 @@ Checkpoint-25 (03:24), 5-step means of reward / cut-offs / zero-std share: 1–5
 0.25; 11–15 0.43 / 31% / 0.10; 16–20 0.55 / 17% / 0.10; 21–25 0.53 / 24% / 0.10. Cut-offs over 16–25 average 20.5%,
 under the 25% watch line: the g4-like dip and recovery. Groups with signal hold at ~90% (g5 step 1: 50%).
 
+Training ended 11:50 (50 steps, 20.7 min/step). **Result (checkpoint-50 vs `chapter4/results/coords`, paired, 50 × 4):
+d3 73 → 74% (+2 [−5, +8]), d5 46 → 39% (−7 [−14, +1]). Not promoted** (neither CI excludes 0 on the positive side).
+Failure mix on d5 (coords → g6, of 200): hazard 65 → 51, illegal move 27 → 45, cut off 6 → 15, stopped short 10 → 11;
+mean tokens 13.2k → 15.2k. d3 is unchanged in every category. So training moved d5 deaths from hazards to walls /
+off-map and made answers longer, a reshuffle, not a gain. With g1–g4 (modulo prompt) all n.s. or worse, 50 steps of
+GRPO at this scale doesn't beat a better prompt: five runs, no promote.
+
+The user then asked to pause after training; the g6 eval finished (13:48) and the rest of the script (abab probe,
+coords_timeline screen) did not run. `chapter3/run_g6.sh` now skips finished parts: re-running it does only those.
+
 ## Ch 4: map-reading screen, explicit coordinates, base 4B, no training (started 2026-11-19)
 
 Prompt variant `coords` (`boundgym/render.py`): the modulo prompt, unchanged, plus one block after the map listing
