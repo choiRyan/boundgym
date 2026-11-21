@@ -244,7 +244,7 @@ PPO sees a different observation (step-by-step, with look-ahead), so compare it 
 | 1 | baselines across model size, thinking, budget | done |
 | 2 | prompt variants, layout diagnostics (mirror / free), rhythm-pattern levels (`patterns.py`) | done |
 | 3 | GRPO pipeline (`train_grpo.py`, `run_gN.sh`, paired eval, resume, profiling); runs g1–g7 | g1–g6 n.s.; g7 (shaped reward) running |
-| 4 | coords prompt (the reference), budget curve, closed loop, trace check, timing-aid screen | done except timing-aid readout |
+| 4 | coords prompt (the reference), budget curve, closed loop, trace check, timing-aid screen | done |
 | 5 | failure taxonomy, abab probe set | activation probes not started |
 | 6 | write-up, figures, published eval sets | by hand (user) |
 | — | PPO run (CleanRL `ppo.py` + `BoundGridEnv`) | not started |
