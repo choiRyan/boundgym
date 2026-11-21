@@ -468,6 +468,11 @@ Note 23% of g6's rollouts are unparsed (cut off at 16k) and get 0 under every va
    illegal/parsed 0.086, W/plan 0.37. Stop the run (save ~8 h) if illegal/parsed ≥ 0.086 **and** W/plan ≤ 0.37:
    neither mechanism moved. (Same levels in the same order as g6, so the comparison is paired by level.)
 
+Started 2026-11-20 19:54. **Paused at checkpoint-5 (21:34) at the user's request** (GPU needed). Steps 1–5: reward
+0.49 / 0.56 / 0.78 / 0.67 / 0.54 (includes partial credit, so not directly comparable to g6), cut-offs 9–25%,
+zero-std groups 0–25%. Resume: `chapter3/run_g7.sh --resume latest > chapter3/g7.log 2>&1 &` (from step 5; the
+kill check at checkpoint-25 needs re-arming: `chapter3/rollout_mix.py chapter3/runs/g7-... 16-25`).
+
 ## Ch 4: map-reading screen, explicit coordinates, base 4B, no training (started 2026-11-19)
 
 Prompt variant `coords` (`boundgym/render.py`): the modulo prompt, unchanged, plus one block after the map listing
