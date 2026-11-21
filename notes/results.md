@@ -724,6 +724,19 @@ main error. Protocol = coords (d3 + d5, 50 × 4, 32k), paired vs `chapter4/resul
 (60 × 4) vs coords on it. Rule: promote if the paired CI excludes 0 on d3 or d5 → levels_rep confirm. Mechanism:
 hazard deaths and their t−1 enrichment fall; abab-probe solve rate rises.
 
+**Result (2026-11-20, run after g6): n.s. on solve rate, but the timing mechanism moved.**
+- Solve: d3 73 → 71% (−2 [−10, +6]), d5 46 → 46% (−1 [−10, +10]); tokens +6% (d3) / +12% (d5). Not promoted.
+- **Hazard timing fixed:** hazard deaths d3 30 → 26, d5 65 → 48; the t−1 enrichment is gone (hazard off at t−1 among
+  deaths: d3 83% vs chance 71% → 77% vs 77%; d5 77% vs 66% → 65% vs 66%). The off-by-one error the coords prompt
+  left is what the schedule removes.
+- **Paid for elsewhere:** illegal moves d3 17 → 25, d5 27 → 36; d5 cut-offs 6 → 17 (longer prompt, longer answers).
+  Net zero, the same reshuffle as g6 (hazard deaths down, wall hits up). Two independent interventions now show it:
+  fixing one error type frees attempts that then fail on walls / the budget.
+- **abab probe (60 × 4): at ceiling, not informative.** Base coords 92%, coords_timeline 95% (+3 [−2, +8]), g6 91%
+  (−0 [−5, +4]). By level type (base coords / timeline / g6): no wait needed 98 / 99 / 96%, one wait needed 84 / 88 / 85%.
+  The probe is one d2 abab section; the d3/d5 bound levels (multi-section) are where abab killed most attempts, so a
+  harder probe is needed for timing work.
+
 ## Ch 4 (early): where a g1 training step goes (profile, 2026-11-09)
 
 g1 config (vLLM 0.45, 2 prompts x 8, 8k budget), 3 steps, ~255 s/step:

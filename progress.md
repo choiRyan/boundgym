@@ -27,8 +27,10 @@ Storyline from `chapter1/README.md`:
   strategy). Solve-vs-budget: caps below 16k starve GRPO of signal. Bound-style pattern levels built.
 - GRPO g6 (coords prompt, d3–d5 levels, 50 steps): **n.s.** vs the coords prompt alone (d3 +2, d5 −7, CIs span 0);
   on d5 it trades hazard deaths for wall hits. Five GRPO runs, no promote.
-- **Paused** (user using the GPU). Remaining: abab probe + coords_timeline screen, `chapter3/run_g6.sh > chapter3/g6.log
-  2>&1 &` (skips the finished training and eval, ~2 h).
+- Timing-aid prompt (coords_timeline): n.s., but it removes the off-by-one timing error; wall hits and cut-offs rise
+  to match (same reshuffle as g6). abab probe at ceiling.
+- **Running: g7** = g6 + hazard-only shaped reward (`chapter3/run_g7.sh`, started 19:54 on 11-20, ~17 h; kill check
+  at checkpoint-25).
 
 ## Repository
 

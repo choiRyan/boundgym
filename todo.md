@@ -8,8 +8,10 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [x] (ch3) Why g6 d5 illegal moves rose: fewer waits, more sidesteps, dodges into walls / off the edge (results.md "Ch 3 run g6"). Feeds the shaped-reward run: penalise illegal moves separately from hazard deaths
 
 ## Next
-- [ ] (ch4) Timing-aid screen `coords_timeline` (coords + per-step schedule), d3+d5 + abab probe, paired vs coords; not run yet (paused at the user's request): `chapter3/run_g6.sh > chapter3/g6.log 2>&1 &` does only the remaining evals (pre-registered)
-- [ ] (ch4) Eval coords on the abab probe set (`chapter5/levels_abab`, 60 × 4): baseline for timing fixes; remaining part of `run_g6.sh`
+- [x] (ch4) Timing-aid screen `coords_timeline`: n.s. (d3 −2, d5 −1), but it removes the t−1 timing error; illegal moves and cut-offs rise to match (results.md)
+- [x] (ch4) abab probe: at ceiling (coords 92%, timeline 95%, g6 91%), not informative
+- [ ] (ch5) Harder abab probe: multi-section abab at bound d4–d6 (where abab killed most attempts), balanced wait / no-wait; re-run coords and coords_timeline on it
+- [ ] (ch4) Route-check tool screen: give the model a `simulate(moves)` check it can call before answering (or closed loop with thinking on); targets the illegal + timing errors together, per the reshuffle finding
 
 ## Later
 - [ ] (ch4) Closed loop with thinking-on turns (short budget, e.g. 1k): does per-turn reasoning make the model act on "next cell ACTIVE"? (thinking-off: ignores it ~75%)
