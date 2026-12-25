@@ -8,6 +8,7 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [x] (ch3) Why g6 d5 illegal moves rose: fewer waits, more sidesteps, dodges into walls / off the edge (results.md "Ch 3 run g6"). Feeds the shaped-reward run: penalise illegal moves separately from hazard deaths
 
 - [ ] (ch3) Review compute PRs #1–#5 (`compute-wins/*`; numbers in results.md "Compute audit")
+- [ ] (ch3) g8 = g6 + `--is-mode token_truncate`, 50 steps, `chapter3/run_g8.sh` in the `boundgym-g8` worktree; rules in results.md
 
 ## Next
 - [x] (ch4) Timing-aid screen `coords_timeline`: n.s. (d3 −2, d5 −1), but it removes the t−1 timing error; illegal moves and cut-offs rise to match (results.md)

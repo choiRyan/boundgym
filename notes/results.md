@@ -805,6 +805,22 @@ LLM solve rate split by whether the heuristic solves the level (first 50 levels,
 losses isn't the planning depth the level needs. With the map-misread and tick off-by-one results, this points to
 execution (reading the grid, counting ticks) as the bottleneck, not strategy.
 
+## Ch 3 run g8: g6 with per-token importance weighting (pre-registered 2026-12-24)
+
+g6 exactly (coords, d3–d5, same levels in the same order, 50 steps, LR 1e-5, 16k) with one change to the algorithm:
+`--is-mode token_truncate` instead of `sequence_mask` ("Compute audit" below). It also runs the speed changes (trimmed
+padding, zero-advantage skip), which change gradients only by bf16 rounding. Binary reward, no shaping (g7 dropped).
+Runs from the `g8-baseline` branch / `boundgym-g8` worktree: `chapter3/run_g8.sh`.
+
+**Rules, fixed before launch:**
+1. **Weighting check, step 1:** mean `importance_sampling_ratio` within 0.9–1.1 (g6 median 0.006). Otherwise stop.
+2. **Collapse stop at steps 20 and 30** (automatic, `chapter3/collapse_check.py`, 10-step means vs g6 on the same
+   levels): stop if reward is ≥ 0.15 lower, or ≥ 0.10 lower with entropy ≥ 0.02 higher. This catches g3 vs g2 at both.
+   If it fires, the follow-up is a lower LR, not more steps.
+3. **Promote** as for g6: checkpoint-50 vs `chapter4/results/coords`, paired, d3 + d5, 50 × 4, 32k; the 95% CI excludes 0
+   on the positive side on either set → confirm on `levels_rep/`.
+4. n.s. → the weighting alone wasn't what held GRPO back at this scale; no extension beyond 50 steps to chase it.
+
 ## Compute audit (2026-12-24)
 
 Sources: g1–g7 metrics/profiles, vLLM logs, notes. Fixes are PRs #1–#5 (`compute-wins/*`), not merged yet.
