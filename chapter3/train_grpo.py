@@ -130,6 +130,8 @@ trainer = GRPOTrainer(
     peft_config=peft_cfg,
     callbacks=[MetricsLog()],
 )
+from trim_padding import trim_padding
+trim_padding(trainer)  # don't pay for padding up to the longest completion
 t0 = time.time()
 trainer.train(resume_from_checkpoint=resume)
 trainer.save_model(os.path.join(out, "final"))
