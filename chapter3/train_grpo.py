@@ -33,6 +33,7 @@ ap.add_argument("--resume", default=None, metavar="CKPT",
                 help="continue the run from runs/<run>/checkpoint-N (or 'latest'); training args must match args.json")
 ap.add_argument("--model-only-ckpt", action="store_true",
                 help="save adapter only at checkpoints (smaller, but resuming loses optimizer/RNG state)")
+ap.set_defaults(save_steps=5)  # was 25: an unplanned stop could cost hours. ~0.77 GB per checkpoint at r=32
 a = ap.parse_args()
 
 from datasets import Dataset
@@ -111,6 +112,8 @@ peft_cfg = LoraConfig(r=a.lora_r, lora_alpha=2 * a.lora_r, lora_dropout=0.0, tas
                       target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
 
 from transformers import TrainerCallback
+from pause import PAUSED_EXIT, PauseOnSignal
+pause = PauseOnSignal()
 
 
 class MetricsLog(TrainerCallback):
@@ -128,10 +131,13 @@ trainer = GRPOTrainer(
     args=cfg,
     train_dataset=ds,
     peft_config=peft_cfg,
-    callbacks=[MetricsLog()],
+    callbacks=[MetricsLog(), pause],
 )
 t0 = time.time()
 trainer.train(resume_from_checkpoint=resume)
+if pause.requested and trainer.state.global_step < a.max_steps:
+    print(f"paused at step {trainer.state.global_step}; continue with --resume latest")
+    sys.exit(PAUSED_EXIT)
 trainer.save_model(os.path.join(out, "final"))
 with open(os.path.join(out, "log_history.json"), "w") as f:
     json.dump(trainer.state.log_history, f, indent=1)
