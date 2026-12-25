@@ -33,7 +33,7 @@ def server():
 
 def cmd(server, out, *extra):
     return [sys.executable, "-u", os.path.join(ROOT, "scripts", "eval_openai.py"), "--base-url", server["url"], "--model", "m",
-            "--sets", "d1,d2", "--limit", "5", "--samples", "2", "--concurrency", "2", "--out", str(out), *extra]
+            "--sets", "d1,d2", "--limit", "5", "--samples", "2", "--concurrency", "2", "--out", str(out / "res"), *extra]
 
 
 def rows(p):
@@ -42,8 +42,9 @@ def rows(p):
 
 def test_full_run_order_and_cleanup(server, tmp_path):
     subprocess.run(cmd(server, tmp_path), check=True, timeout=60)
-    assert sorted(os.listdir(tmp_path)) == ["m_d1.jsonl", "m_d2.jsonl"]
-    r = rows(tmp_path / "m_d1.jsonl")
+    assert os.listdir(tmp_path) == ["res"]
+    assert sorted(os.listdir(tmp_path / "res")) == ["m_d1.jsonl", "m_d2.jsonl"]
+    r = rows(tmp_path / "res" / "m_d1.jsonl")
     assert [(x["idx"], x["sample"]) for x in r] == [(i, s) for i in range(5) for s in range(2)]
     assert server["n"] == 20
 
@@ -51,13 +52,14 @@ def test_full_run_order_and_cleanup(server, tmp_path):
 def test_resume_after_kill(server, tmp_path):
     server["delay"] = 0.3
     p = subprocess.Popen(cmd(server, tmp_path))
-    part = tmp_path / "m_d1.jsonl.partial"
+    part = tmp_path / "res.partial" / "m_d1.jsonl"
     for _ in range(200):
         if part.exists() and len(part.read_text().splitlines()) >= 4:
             break
         time.sleep(0.05)
     p.send_signal(signal.SIGKILL)
     p.wait()
+    assert not (tmp_path / "res").exists()  # run scripts skip an eval whose --out exists
     saved = len(part.read_text().splitlines()) - 1
     assert 3 <= saved < 10
     with open(part, "a") as f:
@@ -65,12 +67,13 @@ def test_resume_after_kill(server, tmp_path):
     server["delay"], server["n"] = 0.0, 0
     subprocess.run(cmd(server, tmp_path), check=True, timeout=60)
     assert server["n"] == 20 - saved
-    assert len(rows(tmp_path / "m_d1.jsonl")) == len(rows(tmp_path / "m_d2.jsonl")) == 10
+    assert len(rows(tmp_path / "res" / "m_d1.jsonl")) == len(rows(tmp_path / "res" / "m_d2.jsonl")) == 10
 
 
 def test_refuses_other_protocol(server, tmp_path):
     subprocess.run(cmd(server, tmp_path), check=True, timeout=60)
     proto = {"model": "m", "prompt": "modulo", "temperature": 0.1}
-    (tmp_path / "m_d1.jsonl.partial").write_text(json.dumps(proto) + "\n")
+    (tmp_path / "res.partial").mkdir()
+    (tmp_path / "res.partial" / "m_d1.jsonl").write_text(json.dumps(proto) + "\n")
     r = subprocess.run(cmd(server, tmp_path), capture_output=True, text=True, timeout=60)
     assert r.returncode != 0 and "other settings" in r.stderr

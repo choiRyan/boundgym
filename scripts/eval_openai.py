@@ -6,8 +6,9 @@ on frozen level sets. Standard library only.
 
 Writes one JSONL line per attempt to results/<model>_<set>.jsonl and prints a table.
 
-All sets share one request pool, so the server stays full between sets. Attempts are appended to
-<file>.partial as they finish: re-run the same command after an interruption and only the missing ones are sent.
+All sets share one request pool, so the server stays full between sets. Attempts are saved in <out>.partial/ as they
+finish: re-run the same command after an interruption and only the missing ones are sent. <out> itself appears only
+when every set is done, because the run scripts treat an existing <out> as a finished eval.
 """
 import argparse, concurrent.futures as cf, glob, hashlib, json, os, sys, time, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -99,7 +100,9 @@ def report(name, rows, n_levels):
 
 paths = sorted(glob.glob(os.path.join(a.levels, "d*.jsonl")), key=lambda s: int(os.path.basename(s)[1:-6]))
 wanted = set(a.sets.split(",")) if a.sets else None
-os.makedirs(a.out, exist_ok=True)
+a.out = a.out.rstrip("/")
+part_dir = a.out + ".partial"
+os.makedirs(part_dir, exist_ok=True)
 print(f"{'set':>4} {'solve':>6} {'pass@k':>7} {'truncated':>9} {'bad_fmt':>7} {'hazard':>7} {'illegal':>8} {'avg_tok':>8}")
 sets = []
 for p in paths:
@@ -110,28 +113,28 @@ for p in paths:
     # --samples may differ between runs; anything that changes what an attempt means may not.
     protocol = {"model": a.model, "prompt": a.prompt, "temperature": a.temperature, "max_tokens": a.max_tokens,
                 "no_think": a.no_think, "levels": [hashlib.sha1(l.encode()).hexdigest()[:8] for l in lines]}
-    out = os.path.join(a.out, f"{a.model.replace('/', '_')}_{name}.jsonl")
-    done = load_partial(out + ".partial", protocol)
+    fname = f"{a.model.replace('/', '_')}_{name}.jsonl"
+    saved = os.path.join(part_dir, fname)
+    done = load_partial(saved, protocol)
     levels = [Level.from_json(l) for l in lines]
     jobs = [(i, s, l) for i, l in enumerate(levels) for s in range(a.samples)]
     done = {k: v for k, v in done.items() if k[1] < a.samples}
     # Rewrite rather than append: drops a half-written last line and retried errors.
-    part = open(out + ".partial.tmp", "w")
+    part = open(saved + ".tmp", "w")
     for row in [protocol, *done.values()]:
         part.write(json.dumps(row) + "\n")
     part.flush()
-    os.replace(out + ".partial.tmp", out + ".partial")
-    sets.append({"name": name, "out": out, "done": done, "jobs": jobs, "part": part, "n_levels": len(levels)})
+    os.replace(saved + ".tmp", saved)
+    sets.append({"name": name, "fname": fname, "saved": saved, "done": done, "jobs": jobs, "part": part, "n_levels": len(levels)})
+
+
+def ordered(s):
+    return [s["done"][i, k] for i, k, _ in s["jobs"]]  # by level, then sample
 
 
 def finish(s):
-    rows = [s["done"][i, k] for i, k, _ in s["jobs"]]  # same order as before: by level, then sample
     s["part"].close()
-    with open(s["out"], "w") as f:
-        for r in rows:
-            f.write(json.dumps(r) + "\n")
-    os.remove(s["out"] + ".partial")
-    report(s["name"], rows, s["n_levels"])
+    report(s["name"], ordered(s), s["n_levels"])
 
 
 with cf.ThreadPoolExecutor(a.concurrency) as ex:
@@ -155,3 +158,16 @@ with cf.ThreadPoolExecutor(a.concurrency) as ex:
     except BaseException:
         ex.shutdown(wait=False, cancel_futures=True)
         raise
+
+# Every set is complete: publish the final files, then drop the partials.
+os.makedirs(a.out, exist_ok=True)
+for s in sets:
+    with open(os.path.join(a.out, s["fname"]), "w") as f:
+        for r in ordered(s):
+            f.write(json.dumps(r) + "\n")
+for s in sets:
+    os.remove(s["saved"])
+try:
+    os.rmdir(part_dir)
+except OSError:  # another model's or set's partials are still in there
+    pass
