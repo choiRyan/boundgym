@@ -801,3 +801,18 @@ LLM solve rate split by whether the heuristic solves the level (first 50 levels,
 **The models don't find the detour levels harder** (small n on that side: 12 levels). What separates LLM wins from
 losses isn't the planning depth the level needs. With the map-misread and tick off-by-one results, this points to
 execution (reading the grid, counting ticks) as the bottleneck, not strategy.
+
+## Compute audit (2026-12-24)
+
+Sources: g1–g7 metrics/profiles, vLLM logs, notes. Fixes are PRs #1–#5 (`compute-wins/*`), not merged yet.
+
+- **Padding (PR #1):** every micro-batch ran at the batch's longest completion (g4: mean 9.7k, width 16.1k). g4's step-1
+  completions replayed: loss + backward 95 s trimmed vs ~570 s padded (extrapolated from 4 rows). Gradients equally
+  close to fp32 (cos 0.986 / 0.958 trimmed, 0.984 / 0.962 padded). Est. ~450 of g4's 1,017 s/step.
+- **Importance weighting (PR #2):** TRL's default `sequence_mask` gave a median mean-weight of 0.010 (g4) / 0.006 (g6);
+  the top completion of 32 carried ~68% / 66% of the step's weight. g7 has the same setting. Effect on solve rate untested.
+- **Lost to pauses (PR #3):** g4 3.1 h of 31.4 h, g5 ~2.5 h.
+- **Serving screen, no win** (base 4B, coords, d5, 10 levels × 4, 32k, one run each): bf16 768 s; `fp8_per_token_head`
+  KV 767 s (cache 132k → 250k tokens, but only the slower Triton backend supports it); n-gram speculation 810 s; plain
+  `fp8` KV fails to start (FlashInfer doesn't detect the card).
+- CPU and RAM were not bottlenecks: tests, dataset build (8 s) and reward scoring are negligible.
