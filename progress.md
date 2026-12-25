@@ -29,8 +29,8 @@ Storyline from `chapter1/README.md`:
   on d5 it trades hazard deaths for wall hits. Five GRPO runs, no promote.
 - Timing-aid prompt (coords_timeline): n.s., but it removes the off-by-one timing error; wall hits and cut-offs rise
   to match (same reshuffle as g6). abab probe at ceiling.
-- **Paused: g7** = g6 + hazard-only shaped reward, stopped at checkpoint-5 (user using the GPU). Resume:
-  `chapter3/run_g7.sh --resume latest > chapter3/g7.log 2>&1 &` (~14 h left); kill check at checkpoint-25.
+- **Dropped: g7** (g6 + hazard-only shaped reward), stopped at checkpoint-5 and not to be resumed (2026-12-24): its
+  importance weighting gives most rollouts ~0 weight, as in g2–g6. The shaping idea is untested, not refuted.
 
 ## Repository
 

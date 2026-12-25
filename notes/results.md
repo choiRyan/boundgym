@@ -473,6 +473,9 @@ Started 2026-11-20 19:54. **Paused at checkpoint-5 (21:34) at the user's request
 zero-std groups 0–25%. Resume: `chapter3/run_g7.sh --resume latest > chapter3/g7.log 2>&1 &` (from step 5; the
 kill check at checkpoint-25 needs re-arming: `chapter3/rollout_mix.py chapter3/runs/g7-... 16-25`).
 
+**Dropped 2026-12-24 (user decision), don't resume.** Not by the kill rule above: the run never reached checkpoint-25.
+Reason: the importance-weighting problem in "Compute audit" below. No conclusion about `hazard_progress` shaping.
+
 ## Ch 4: map-reading screen, explicit coordinates, base 4B, no training (started 2026-11-19)
 
 Prompt variant `coords` (`boundgym/render.py`): the modulo prompt, unchanged, plus one block after the map listing

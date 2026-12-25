@@ -8,7 +8,6 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [x] (ch3) Why g6 d5 illegal moves rose: fewer waits, more sidesteps, dodges into walls / off the edge (results.md "Ch 3 run g6"). Feeds the shaped-reward run: penalise illegal moves separately from hazard deaths
 
 - [ ] (ch3) Review compute PRs #1–#5 (`compute-wins/*`; numbers in results.md "Compute audit")
-- [ ] (ch3) Decide g7 before resuming: its importance weighting gives most rollouts ~0 weight (drop / finish for the g6 pairing / new baseline with `token_truncate`)
 
 ## Next
 - [x] (ch4) Timing-aid screen `coords_timeline`: n.s. (d3 −2, d5 −1), but it removes the t−1 timing error; illegal moves and cut-offs rise to match (results.md)
@@ -22,12 +21,12 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [ ] (ch4) Procedure prompt screen: spell out the wait-at-the-edge rule (shortest path; before each step check the cell at the new t; wait if active; detour if no gap) — low prior given the split result (strategy isn't the bottleneck), but cheap (~1.75 h)
 - [ ] (ch3) Execution warm start: SFT on solver/heuristic traces written as explicit per-tick reasoning (cell read, t, hazard test), then GRPO; tests whether teaching "execution" beats RL alone
 - [ ] (ch4) Step-time levers: FP8 KV cache (TRL patch), Liger fused loss for micro-batch > 1; rent an H100 / 2-GPU server mode only for long confirm runs
-- [ ] (ch3) g7 = g6 + `--shaping hazard_progress` (reward picked offline, `shaping_replay.py`), `chapter3/run_g7.sh`, **paused at checkpoint-5** (resume with `--resume latest`); kill check at checkpoint-25 (`rollout_mix.py`); rules in results.md
 - [ ] (ch5) Look inside the model: linear probes for position and tick t during the model's reasoning (where does tracking break?)
 - [ ] (ch5) Moonshot: weight edit (direction removal / steering) for the one-tick-early hazard timing error, then the 32k paired eval
 - [ ] (ch6) Publish: README with `docs/media` GIFs (don't upload media anywhere before this)
 
 ## Done
+- [x] (ch3) g7 (g6 + `--shaping hazard_progress`): **dropped at checkpoint-5, no result** (2026-12-24). Same importance-weighting problem as g2–g6 (results.md "Compute audit"); don't resume
 - [x] (ch5) abab timing probe set `chapter5/levels_abab` (60 levels; 0 or 1 wait balanced; one-tick shift always fatal)
 - [x] (ch4) Closed-loop eval: ≈ its own plan (local 61 / 41% vs plan 66 / 40%; pos 65 / 37%); plays a move flagged ACTIVE ~75% of the time. Scratch-paper notes needed to keep its place (smoke). Plan instruction costs −6 to −10 vs coords
 - [x] (ch2) Bound pattern eval (coords): 62% d3 / 20% d5 vs wait-at-edge 100%. abab kills most, on entry (wrong beat), never from waiting inside; riding a rightward wave nearly free
