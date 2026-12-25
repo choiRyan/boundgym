@@ -7,6 +7,9 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [x] (ch3) g6 = g5 on d3–d5 levels, 50 steps: **n.s.** (d3 +2 [−5, +8], d5 −7 [−14, +1]); d5 hazard deaths → wall hits, longer answers. results.md "Ch 3 run g6"
 - [x] (ch3) Why g6 d5 illegal moves rose: fewer waits, more sidesteps, dodges into walls / off the edge (results.md "Ch 3 run g6"). Feeds the shaped-reward run: penalise illegal moves separately from hazard deaths
 
+- [ ] (ch3) Review compute PRs #1–#5 (`compute-wins/*`; numbers in results.md "Compute audit")
+- [ ] (ch3) Decide g7 before resuming: its importance weighting gives most rollouts ~0 weight (drop / finish for the g6 pairing / new baseline with `token_truncate`)
+
 ## Next
 - [x] (ch4) Timing-aid screen `coords_timeline`: n.s. (d3 −2, d5 −1), but it removes the t−1 timing error; illegal moves and cut-offs rise to match (results.md)
 - [x] (ch4) abab probe: at ceiling (coords 92%, timeline 95%, g6 91%), not informative

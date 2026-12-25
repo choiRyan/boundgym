@@ -50,6 +50,11 @@ Add one when an issue teaches something that would bite again somewhere else.
   panel with its long final hold made every later frame of the combined GIF slow (0.45 s steps became 2.6 s).
   Give combined frames one step duration and hold only the true last frame. *(boundgym demo media, 2026-11-14.)*
 
+- **Near-constant micro-batch times with varied sequence lengths mean you are paying for padding.** 30 of 32 loss passes
+  took 3.4–3.5 s for completions of 4k–16k tokens; trimming made loss + backward ~6x faster. *(boundgym audit, 2026-12-24.)*
+- **Check the library's default loss weights in the logs before spending GPU days.** The mean importance ratio was ~0.01
+  where ~1 is expected, logged at every step of g2–g7 and not noticed. *(boundgym audit, 2026-12-24.)*
+
 ## Evaluation and measurement
 
 - **The scorer is part of the experiment: test its parser on adversarial text.** A lazy regex let a stray
