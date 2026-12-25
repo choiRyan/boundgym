@@ -131,8 +131,10 @@ trainer = GRPOTrainer(
     callbacks=[MetricsLog()],
 )
 t0 = time.time()
+from skip_dead import skip_dead_groups
+skip_dead_groups(trainer)  # all-same-reward groups have zero gradient
 trainer.train(resume_from_checkpoint=resume)
 trainer.save_model(os.path.join(out, "final"))
 with open(os.path.join(out, "log_history.json"), "w") as f:
     json.dump(trainer.state.log_history, f, indent=1)
-print(f"done in {(time.time() - t0) / 60:.1f} min → {out}")
+print(f"done in {(time.time() - t0) / 60:.1f} min → {out} (skipped {trainer.skipped_micro_batches} zero-advantage micro-batches)")
