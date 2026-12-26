@@ -810,7 +810,7 @@ execution (reading the grid, counting ticks) as the bottleneck, not strategy.
 g6 exactly (coords, d3–d5, same levels in the same order, 50 steps, LR 1e-5, 16k) with one change to the algorithm:
 `--is-mode token_truncate` instead of `sequence_mask` ("Compute audit" below). It also runs the speed changes (trimmed
 padding, zero-advantage skip), which change gradients only by bf16 rounding. Binary reward, no shaping (g7 dropped).
-Runs from the `g8-baseline` branch / `boundgym-g8` worktree: `chapter3/run_g8.sh`.
+Run from the `g8-baseline` branch (worktree since removed): `chapter3/run_g8.sh`.
 
 **Rules, fixed before launch:**
 1. **Weighting check, step 1:** mean `importance_sampling_ratio` within 0.9–1.1 (g6 median 0.006). Otherwise stop.
@@ -821,7 +821,7 @@ Runs from the `g8-baseline` branch / `boundgym-g8` worktree: `chapter3/run_g8.sh
    on the positive side on either set → confirm on `levels_rep/`.
 4. n.s. → the weighting alone wasn't what held GRPO back at this scale; no extension beyond 50 steps to chase it.
 
-The scripts were run on `main` + PRs #1–#5; `run_g8.sh` needs those PRs' flags, so it won't run on `main` until they merge.
+Run on `main` + PRs #1–#5, all merged 2026-12-25.
 
 **Result (2026-12-25): n.s., not promoted, not extended (rule 4).** Trained 2026-12-24 21:17 → 12-25 06:13, evals done 07:46.
 Paired vs `chapter4/results/coords`, 50 levels × 4, 32k:
@@ -844,7 +844,7 @@ Paired vs `chapter4/results/coords`, 50 levels × 4, 32k:
 
 ## Compute audit (2026-12-24)
 
-Sources: g1–g7 metrics/profiles, vLLM logs, notes. Fixes are PRs #1–#5 (`compute-wins/*`), not merged yet.
+Sources: g1–g7 metrics/profiles, vLLM logs, notes. Fixes are PRs #1–#5, merged 2026-12-25.
 
 - **Padding (PR #1):** every micro-batch ran at the batch's longest completion (g4: mean 9.7k, width 16.1k). g4's step-1
   completions replayed: loss + backward 95 s trimmed vs ~570 s padded (extrapolated from 4 rows). Gradients equally
