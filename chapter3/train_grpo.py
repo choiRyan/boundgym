@@ -21,6 +21,8 @@ ap.add_argument("--max-completion", type=int, default=8192)
 ap.add_argument("--num-generations", type=int, default=8)
 ap.add_argument("--prompts-per-step", type=int, default=2)
 ap.add_argument("--lr", type=float, default=1e-5)
+ap.add_argument("--is-mode", default=None, choices=["token_truncate", "sequence_mask", "off"],
+                help="weighting for the vLLM/trainer logprob mismatch (default: token_truncate; a resumed run keeps its own)")
 ap.add_argument("--lora-r", type=int, default=32)
 ap.add_argument("--vllm-mem", type=float, default=0.45)
 ap.add_argument("--shaped", action="store_true", help="partial credit (0.2 x progress) for failures")
@@ -59,9 +61,15 @@ if a.resume:
     diff = {k: (saved.get(k), getattr(a, k)) for k in same if saved.get(k) != getattr(a, k)}
     if diff:
         sys.exit(f"args differ from {out}/args.json (saved, now): {diff}")
+    # Runs from before --is-mode used TRL's default, sequence_mask. Never switch weighting mid-run.
+    was = saved.get("is_mode", "sequence_mask")
+    if a.is_mode not in (None, was):
+        sys.exit(f"{out} was trained with --is-mode {was}, not {a.is_mode}")
+    a.is_mode = was
     with open(os.path.join(out, "resumes.jsonl"), "a") as f:
         f.write(json.dumps({"wall": time.time(), "from": resume, "args": vars(a)}) + "\n")
 else:
+    a.is_mode = a.is_mode or "token_truncate"
     json.dump(vars(a), open(os.path.join(out, "args.json"), "w"), indent=2)
 
 if a.profile:
@@ -95,6 +103,10 @@ cfg = GRPOConfig(
     beta=0.0,
     mask_truncated_completions=not a.no_mask_truncated,
     use_vllm=True,
+    # sequence_mask (TRL default) weights a completion by exp(sum of per-token logprob differences): over ~10k tokens
+    # that is ~0 for nearly all of them, so a step's gradient came from one or two of its 32 completions.
+    vllm_importance_sampling_correction=a.is_mode != "off",
+    vllm_importance_sampling_mode="token_truncate" if a.is_mode == "off" else a.is_mode,
     vllm_mode="colocate",
     vllm_gpu_memory_utilization=a.vllm_mem,
     vllm_enable_sleep_mode=True,
