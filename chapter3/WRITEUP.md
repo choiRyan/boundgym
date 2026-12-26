@@ -59,7 +59,7 @@ hazard deaths. One systematic error remains: hazard deaths lean toward being one
 
 - One training run per config (no seed replicates); one model size; 100 training steps.
 - The yardstick in training was g2, itself training and at a different budget. The eval is what counts.
-- A 16k run takes ~14 h of training on one RTX 5090 (~16.5 min/step).
+- A 16k run takes ~28 h of training for 100 steps on one RTX 5090 (~16.5 min/step).
 
 ## Lessons
 

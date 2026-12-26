@@ -12,11 +12,11 @@ Storyline from `chapter1/README.md`:
 | 1 | Build the env (generator, exact solver, verifier = RL reward), get a first LLM baseline curve | **Exit task done**: env verified, "before" curves for 1.7B / 4B / 14B-AWQ |
 | 2 | Evaluate properly (models, prompts, think vs no-think) | **Done**: think/no-think, budget, model size, prompt format; demo media |
 | 3 | GRPO-train a small LLM on it (TRL, `boundgym/trl_hooks.py`) | **Done (initial validation)**: g4 (16k budget) beats base at 32k. Fresh levels: d3 +14 [+3, +24], d5 +6 [−2, +14] n.s. Clear gain at training difficulty, smaller transfer to d5. [Write-up](chapter3/WRITEUP.md). 8k runs only shortened output; g3 (LR 5e-5) collapsed. |
-| 4 | Speed up rollouts (solve rate vs tokens trade-off) | **In progress**: prompt screens. Scratchpad n.s.; it exposed a goal-column misread (+14–16 pts if fixed). Coords: +32 / +28 pts (map reading was the bottleneck). Rollout speed not started |
+| 4 | Speed up rollouts (solve rate vs tokens trade-off) | **Paused**: prompt screens done. Coords: +32 / +28 pts (map reading was the bottleneck); scratchpad, schedule and closed loop n.s. or worse. Training step time −46% (g8 vs g6) |
 | 5 | Look inside the model | **In progress** (paused): failure taxonomy done (`chapter5/failure_taxonomy.py`); probes not started |
-| 6 | Publish | Not started |
+| 6 | Publish | **Done for now**: repo public, README covers ch 1–4 and g1–g8 (2026-12-25) |
 
-## Current status (2026-11-19): coords prompt confirmed (+24 to +32 pts); closed-loop evals running
+## Current status (2026-12-25): wrapped up for now; coords prompt is the main result, GRPO adds nothing measurable on top
 
 - **Coords prompt** (explicit (row, col) list of S, G, walls, hazard cells): d3 42 → 73% (+32), d5 18 → 46% (+28);
   fresh levels +24 / +30, all CIs exclude 0. Beats g4 (+12) and the 14B. It's the reference prompt now. Hazard

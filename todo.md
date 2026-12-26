@@ -22,9 +22,9 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [ ] (ch4) Step-time levers: FP8 KV cache (TRL patch), Liger fused loss for micro-batch > 1; rent an H100 / 2-GPU server mode only for long confirm runs
 - [ ] (ch5) Look inside the model: linear probes for position and tick t during the model's reasoning (where does tracking break?)
 - [ ] (ch5) Moonshot: weight edit (direction removal / steering) for the one-tick-early hazard timing error, then the 32k paired eval
-- [ ] (ch6) Publish: update the README for ch 4 and g5–g8 (the repo and its GIFs are already public)
 
 ## Done
+- [x] (ch6) Publish: repo public, README updated for ch 4 and g5–g8 (2026-12-25)
 - [x] (ch3) Compute PRs #1–#5 merged (2026-12-25): trimmed padding, `--is-mode`, pause/checkpoint, eval driver, zero-advantage skip. results.md "Compute audit"
 - [x] (ch3) g8 (g6 + `--is-mode token_truncate`, 50 steps): **n.s.** (d3 +1 [−8, +9], d5 −3 [−10, +6]); not promoted or extended. 46% less time per step than g6. results.md "Ch 3 run g8"
 - [x] (ch3) g7 (g6 + `--shaping hazard_progress`): **dropped at checkpoint-5, no result** (2026-12-24). Same importance-weighting problem as g2–g6 (results.md "Compute audit"); don't resume

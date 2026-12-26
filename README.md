@@ -4,6 +4,8 @@
 
 Build the env → measure → train with GRPO → diagnose → replicate
 
+**Where it ended up:** listing the map's coordinates in the prompt helped far more than training did. It took the untrained 4B from 42% to 73% on d3 and from 18% to 46% on d5. The best GRPO run gained 12 points on each, on the original prompt. Two 50-step GRPO runs on top of the better prompt added nothing measurable.
+
 <p align="center">
   <img src="docs/media/timing.gif" alt="One d3 level: the naive shortest path dies on a hazard; the exact solver waits once and walks through" width="720">
 </p>
@@ -26,6 +28,7 @@ Shown: Two plans running on the same level. Running straight (left): game over o
   2. Eval trustworthiness
   3. Does training move the real metric, or just the training reward?
 - Chapter 3's question: **Is GRPO teaching the 4B model to plan, or just change surface behaviour?**
+- Chapter 4's question: **What is actually holding the model back?**
 
 ```mermaid
 flowchart LR
@@ -36,6 +39,8 @@ flowchart LR
   E -- no --> F[Diagnose<br/>cut-off share · #solved / #finished · failure modes]
   F --> D
   E -- yes --> G[Replicate on<br/>fresh levels]
+  G --> H[Prompt screens<br/>what limits the 4B?]
+  H --> I[GRPO on the<br/>better prompt<br/>g6, g8]
 ```
 
 ## How the model fails
@@ -45,7 +50,7 @@ flowchart LR
 </p>
 
 - Real Qwen3-4B attempts (thinking mode, d3): success, hazard death, walking into a wall, stopping one cell short, and getting cut off by the token budget.
-- Base Qwen3-4B on d5: 30% hazard deaths, 26% wall bumps, 20% stopping short. **Didn't show one single dominant error type** (`chapter5/failure_taxonomy.py`).
+- Base Qwen3-4B on d5: 30% hazard deaths, 26% wall bumps, 20% stopping short. **Didn't show one single dominant error type** (`chapter5/failure_taxonomy.py`). Chapter 4 later traced most of the stopping short to a map-reading error.
 - The individual outcomes are in [`docs/media/modes/`](docs/media/modes/) ([goal](docs/media/modes/goal.gif) · [hazard](docs/media/modes/hazard.gif) · [illegal move](docs/media/modes/illegal_move.gif) · [stopped short](docs/media/modes/did_not_reach_goal.gif) · [cut off](docs/media/modes/truncated.gif)).
 
 ## Baselines (chapter 1–2)
@@ -90,7 +95,38 @@ flowchart LR
 - Limits:
   - One run per configuration
   - One model size
-  - 100 steps (This alone being ~14 hours on one GPU...)
+  - 100 steps (This alone being ~28 hours on one GPU...)
+
+## What was holding the model back (chapter 4)
+
+- **Mostly map reading, not planning.** The model often read the goal as one column too far left, so its plan stopped one step short. It seems to miscount cells along dense map rows, where one token can cover several cells.
+- **The fix was the prompt.** I added a list of (row, column) positions for the start, goal, walls and hazards, with no training. All four gains are significant:
+
+  | levels | original prompt | with coordinates | difference [95% CI] |
+  |---|---|---|---|
+  | d3 | 42% | **73%** | +32 [+23, +40] |
+  | d5 | 18% | **46%** | +28 [+18, +36] |
+  | d3, fresh levels | 40% | **64%** | +24 [+13, +36] |
+  | d5, fresh levels | 23% | **53%** | +30 [+20, +40] |
+
+- For scale: the 14B, on the original prompt, solves 68% / 36%.
+- **Things that didn't raise the solve rate:**
+  - A per-tick scratchpad: d3 +1 [−8, +9], d5 −4 [−11, +2].
+  - A per-step hazard schedule on top of the coordinates. It removed the off-by-one timing error, but wall bumps and cut-offs rose to match.
+  - Planning first, then playing one move at a time. Told that its next planned cell was active, the model moved there anyway about 75% of the time.
+- **A simple rule still wins on harder levels.** "Follow the shortest path and wait at the edge of a hazard until it's safe" solves 72% / 77%, with no search. The model's problem is carrying out a plan, not coming up with one.
+
+## Training on the better prompt (g5–g8)
+
+- | run | change | outcome |
+  |---|---|---|
+  | g5 | coordinates prompt | stopped at step 8, no result |
+  | g6 | plus d3–d5 training levels, 50 steps | **no significant change**: d3 +2 [−5, +8], d5 −7 [−14, +1] |
+  | g7 | plus a shaped reward | stopped early, no result |
+  | g8 | g6 with corrected loss weighting | **no significant change**: d3 +1 [−8, +9], d5 −3 [−10, +6] |
+- Differences are against the untrained 4B with the same prompt. The intervals still leave room for small effects.
+- **A library default was muting the training signal.** TRL corrects for small differences between vLLM's and the trainer's probabilities. Its default multiplies that correction over the whole answer, so at ~10k tokens most attempts counted for almost nothing (g6: median weight 0.006, where about 1 is expected). g8 corrects per token instead, which fixed the weights but not the solve rate.
+- **Training got faster:** g8 took 636 s per step vs 1,188 s for g6, 46% less. Most of the saving came from no longer padding every answer to the longest in the batch, though g8's answers were also ~6% shorter.
 
 ## Practical things
 ##### These may not always carry over, but I'll recall encountering these
@@ -98,7 +134,9 @@ flowchart LR
   - During training: track "solved among finished", not just the reward
 - Given a fixed data order, compare runs at the same step
 - Replicate the first significant result on new data, generated only after picking the winning checkpoint (g4 was picked for scoring best on the original levels, and part of that lead can be luck; levels made afterwards played no part in picking the winning checkpoint, so they'll give an honest score)
-- Make checkpoints resumable from day one: a 100-step run took ~14 hours and was paused twice
+- Make checkpoints resumable from day one: a 100-step run was paused twice, and each pause lost the steps since the last checkpoint
+- Try the prompt before training: a 1.5-hour prompt test beat every training run here
+- Check a library's default loss weights in the logs before spending days of GPU time
 - More: [notes/lessons.md](notes/lessons.md)
 
 ## Progress dashboard
@@ -125,7 +163,7 @@ flowchart LR
 ## Repository map
 
 - `boundgym/`: the environment (level, generate, solve, verify, render, env, trl_hooks).
-- `chapter1/`, `chapter2/`, `chapter3/`, `chapter5/`: experiments and their results; `chapter3/WRITEUP.md` is the chapter 3 story. Readability note: Other .md files in the repo contain autogenerated reports.
+- `chapter1/` to `chapter5/`: experiments and their results; `chapter3/WRITEUP.md` is the chapter 3 story. Readability note: Other .md files in the repo contain autogenerated reports.
 - `notes/`: results, findings, lessons, issues, changes. [`progress.md`](progress.md) is the hub for the project's work state; [`todo.md`](todo.md) is the task list. These were logged by the agent as it ran the project (see below).
 - Full tree: [notes/architecture.md](notes/architecture.md)
 
@@ -136,7 +174,8 @@ flowchart LR
 
 ## Next Steps
 
-- A per-tick scratchpad, where the model writes the tick, its position, and hazard states each move. It aims at the remaining timing and position errors, and could be screened by prompting alone
-- Ch 4: rollout speed (FP8 KV cache, fused loss, 2-GPU server mode)
+No runs are planned right now. If I pick this up again:
+
+- Let the model check a route with a simulator before answering. Fixing one kind of error so far has only moved failures to another kind, so this targets timing and wall bumps together
+- Teach execution directly: fine-tune on worked step-by-step solutions first, then GRPO
 - Ch 5: look inside the model: probes for position and tick
-- Ch 6: Review findings
