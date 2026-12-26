@@ -16,6 +16,9 @@ chapter3/runs/*/checkpoint-*/
 chapter3/runs/*/final/
 chapter3/runs/*/completions/
 
+# Unfinished evals (scripts/eval_openai.py resumes from these)
+*.partial
+
 # Raw logs (training curves are in runs/<run>/metrics.jsonl; g1–g3 were backfilled from these logs)
 *.log
 chapter3/vllm_eval.pid
