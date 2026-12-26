@@ -22,7 +22,7 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [ ] (ch4) Step-time levers: FP8 KV cache (TRL patch), Liger fused loss for micro-batch > 1; rent an H100 / 2-GPU server mode only for long confirm runs
 - [ ] (ch5) Look inside the model: linear probes for position and tick t during the model's reasoning (where does tracking break?)
 - [ ] (ch5) Moonshot: weight edit (direction removal / steering) for the one-tick-early hazard timing error, then the 32k paired eval
-- [ ] (ch6) Publish: README with `docs/media` GIFs (don't upload media anywhere before this)
+- [ ] (ch6) Publish: update the README for ch 4 and g5–g8 (the repo and its GIFs are already public)
 
 ## Done
 - [x] (ch3) Compute PRs #1–#5 merged (2026-12-25): trimmed padding, `--is-mode`, pause/checkpoint, eval driver, zero-advantage skip. results.md "Compute audit"

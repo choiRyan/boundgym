@@ -9,7 +9,7 @@
 - Frame anatomy: map (active hazards = red + "!", idle = pale), blue unit + trail, `W×n` badges where it
   waited, move tape on top (current move highlighted), hazard schedule strip below (▼ = current t), and an
   outcome banner (icon + label + status color). Colors from the dataviz skill's reference palette.
-- Ch 6 plan: embed `timing.gif` and `failure_modes.gif` in the published repo's README.md. Not uploaded anywhere yet (decided 2026-11-08).
+- `timing.gif` and `failure_modes.gif` are embedded in the public README.md.
 - **Timing (fixed 2026-11-14):** every frame advances at 0.45 s; only the last frame of each animation holds
   (2.6 s). Before, combined animations took the max per-panel duration, so a finished panel's hold slowed every
   later step of the others (timing.gif ran 25 s with 2.6 s steps after t=3). Now 8.0 s / 8.4 s.

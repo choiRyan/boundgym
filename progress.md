@@ -36,12 +36,12 @@ Storyline from `chapter1/README.md`:
 
 ## Repository
 
-Git repo since 2026-11-14 (branch `main`, remote `choiRyan/boundgym` on GitHub, **private while the repo is under review**). MIT licence. History was restarted from a single commit on 2026-11-14 to drop local-machine details (see `notes/changes.md`). Not tracked: virtualenvs, LoRA checkpoints and raw
+Git repo since 2026-11-14 (branch `main`, remote `choiRyan/boundgym` on GitHub, public). MIT licence. History was restarted from a single commit on 2026-11-14 to drop local-machine details (see `notes/changes.md`). Not tracked: virtualenvs, LoRA checkpoints and raw
 training samples (`chapter3/runs/*/{checkpoint-*,final,completions}`, ~13 GB, kept on disk only), and `*.log`.
 Training curves live in `runs/<run>/metrics.jsonl`. **Git LFS** holds the eval results
 (`chapter*/results*/**/*.jsonl`) and `docs/media` GIFs/MP4s: 56 files, ~127 MB (patterns in `.gitattributes`); the
 plain git pack is < 1 MB. Needs `git-lfs` installed to clone. GitHub Free includes 10 GiB LFS storage and 10 GiB/month
-bandwidth; keep the LFS budget at $0 so overage is blocked, not billed. A push still uploads the GIFs: hold until ch 6.
+bandwidth; keep the LFS budget at $0 so overage is blocked, not billed.
 
 ## Where things are written down
 

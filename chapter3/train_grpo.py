@@ -72,7 +72,7 @@ if a.resume:
         sys.exit(f"{out} was trained with --is-mode {was}, not {a.is_mode}")
     a.is_mode = was
     with open(os.path.join(out, "resumes.jsonl"), "a") as f:
-        f.write(json.dumps({"wall": time.time(), "from": resume, "args": vars(a)}) + "\n")
+        f.write(json.dumps({"wall": time.time(), "from": os.path.basename(resume.rstrip("/")), "args": vars(a)}) + "\n")
 else:
     a.is_mode = a.is_mode or "token_truncate"
     json.dump(vars(a), open(os.path.join(out, "args.json"), "w"), indent=2)
