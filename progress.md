@@ -31,6 +31,8 @@ Storyline from `chapter1/README.md`:
   to match (same reshuffle as g6). abab probe at ceiling.
 - **Dropped: g7** (g6 + hazard-only shaped reward), stopped at checkpoint-5 and not to be resumed (2026-12-24): its
   importance weighting gives most rollouts ~0 weight, as in g2–g6. The shaping idea is untested, not refuted.
+- **GRPO g8** (g6 with per-token importance weighting + the compute PRs, 2026-12-25): **n.s.** vs the coords prompt (d3 +1,
+  d5 −3, CIs span 0). The weights were right (mean 1.00) and steps took 46% less time, but solve rate didn't move. No run planned.
 
 ## Repository
 

@@ -7,8 +7,7 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [x] (ch3) g6 = g5 on d3–d5 levels, 50 steps: **n.s.** (d3 +2 [−5, +8], d5 −7 [−14, +1]); d5 hazard deaths → wall hits, longer answers. results.md "Ch 3 run g6"
 - [x] (ch3) Why g6 d5 illegal moves rose: fewer waits, more sidesteps, dodges into walls / off the edge (results.md "Ch 3 run g6"). Feeds the shaped-reward run: penalise illegal moves separately from hazard deaths
 
-- [ ] (ch3) Review compute PRs #1–#5 (`compute-wins/*`; numbers in results.md "Compute audit")
-- [ ] (ch3) g8 = g6 + `--is-mode token_truncate`, 50 steps, `chapter3/run_g8.sh` in the `boundgym-g8` worktree; rules in results.md
+- [ ] (ch3) Review compute PRs #1–#5 (`compute-wins/*`; numbers in results.md "Compute audit"; all five ran together in g8. #2 is a correctness fix, no solve-rate gain seen)
 
 ## Next
 - [x] (ch4) Timing-aid screen `coords_timeline`: n.s. (d3 −2, d5 −1), but it removes the t−1 timing error; illegal moves and cut-offs rise to match (results.md)
@@ -27,6 +26,7 @@ Format (the dashboard parses it): sections `## Now`, `## Next`, `## Later`, `## 
 - [ ] (ch6) Publish: README with `docs/media` GIFs (don't upload media anywhere before this)
 
 ## Done
+- [x] (ch3) g8 (g6 + `--is-mode token_truncate`, 50 steps): **n.s.** (d3 +1 [−8, +9], d5 −3 [−10, +6]); not promoted or extended. 46% less time per step than g6. results.md "Ch 3 run g8"
 - [x] (ch3) g7 (g6 + `--shaping hazard_progress`): **dropped at checkpoint-5, no result** (2026-12-24). Same importance-weighting problem as g2–g6 (results.md "Compute audit"); don't resume
 - [x] (ch5) abab timing probe set `chapter5/levels_abab` (60 levels; 0 or 1 wait balanced; one-tick shift always fatal)
 - [x] (ch4) Closed-loop eval: ≈ its own plan (local 61 / 41% vs plan 66 / 40%; pos 65 / 37%); plays a move flagged ACTIVE ~75% of the time. Scratch-paper notes needed to keep its place (smoke). Plan instruction costs −6 to −10 vs coords

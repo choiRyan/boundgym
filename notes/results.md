@@ -821,6 +821,27 @@ Runs from the `g8-baseline` branch / `boundgym-g8` worktree: `chapter3/run_g8.sh
    on the positive side on either set → confirm on `levels_rep/`.
 4. n.s. → the weighting alone wasn't what held GRPO back at this scale; no extension beyond 50 steps to chase it.
 
+The scripts were run on `main` + PRs #1–#5; `run_g8.sh` needs those PRs' flags, so it won't run on `main` until they merge.
+
+**Result (2026-12-25): n.s., not promoted, not extended (rule 4).** Trained 2026-12-24 21:17 → 12-25 06:13, evals done 07:46.
+Paired vs `chapter4/results/coords`, 50 levels × 4, 32k:
+
+| Set | coords | g8 checkpoint-50 | diff [95% CI] | cut off | hazard | illegal | mean tokens (coords → g8) |
+|---|---|---|---|---|---|---|---|
+| d3 | 73% | 74% | +1 [−8, +9] | 0% | 15% | 9% | 9,901 → 9,843 |
+| d5 | 46% | 44% | −3 [−10, +6] | 5% | 28% | 18% | 13,160 → 13,078 |
+
+- Rule 1 passed: step-1 mean weight 1.00. Over the run: mean 1.00, max ~2.9 (cap 3); g6 median 0.006.
+- Rule 2 passed. Steps 11–20: reward 0.553 vs g6 0.491, entropy 0.155 vs 0.151. Steps 21–30: 0.534 vs 0.541, 0.159 vs 0.153.
+- Mean gradient norm 0.035 vs g6 0.0016 (~20×). Adam largely normalises gradient scale, so this isn't a 20× larger update.
+- Training reward over the last 10 steps: 0.61 vs g6 0.57 on the same levels, cut-offs 13% vs 19%. It didn't carry over to the
+  32k eval. 4 levels per step, one run each, so not evidence of a gain.
+- **Reading:** correct weighting wasn't enough in 50 steps. The CIs still allow effects up to about ±9 points, so this rules
+  out a large gain, not a small one. PR #2 stands as a correctness fix, not a proven win.
+- **Speed (same prompt and levels as g6):** 636 vs 1,188 s/step (−46%), 8.9 vs 17.0 h for 50 steps. Completions were also ~6%
+  shorter, so not all of it is the code. 240 of 1,600 micro-batches skipped (zero advantage).
+- A `cumem_allocator` CUDA error is logged at trainer shutdown, after the final save; exit 0, checkpoint evaluated fine.
+
 ## Compute audit (2026-12-24)
 
 Sources: g1–g7 metrics/profiles, vLLM logs, notes. Fixes are PRs #1–#5 (`compute-wins/*`), not merged yet.
